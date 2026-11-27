@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-label="Red Style"><defs>
+  <linearGradient id="c-c" x1="0" y1="0" x2="956" y2="750" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#E4E8EC"/><stop offset=".42" stop-color="#9DA5AD"/>
+    <stop offset=".5" stop-color="#F4F6F8"/><stop offset=".62" stop-color="#B4BBC2"/>
+    <stop offset="1" stop-color="#7E868E"/>
+  </linearGradient>
+  <linearGradient id="c-f" x1="956" y1="0" x2="607" y2="449" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C3CAD1"/>
+  </linearGradient>
+  <linearGradient id="c-m" x1="120" y1="0" x2="560" y2="500" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#F4EDE1"/><stop offset="1" stop-color="#C9B99F"/>
+  </linearGradient>
+  <mask id="c-k" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1080" height="870">
+    <rect x="-60" y="-60" width="1080" height="870" fill="#fff"/><path d="M287.9 24.1L530.1 335.9A101 101 0 0 1 370.5 459.8L128.3 147.9A101 101 0 0 1 287.9 24.1Z" fill="#000"/>
+  </mask></defs><rect width="1200" height="1200" rx="180" fill="#3A0C12"/><g transform="translate(93.9 206.3) scale(1.05)"><g transform="translate(0 0)"><g mask="url(#c-k)"><path fill="url(#c-c)" d="M349 720L349 686A10 10 0 0 0 349 666L349 658A10 10 0 0 0 349 638L349 630A10 10 0 0 0 349 610L349 602A10 10 0 0 0 349 582L349 449L478 252L639.9 43.1A111.5 111.5 0 0 1 828.8 64L549.6 423.4L607 468L607 582A10 10 0 0 0 607 602L607 610A10 10 0 0 0 607 630L607 638A10 10 0 0 0 607 658L607 666A10 10 0 0 0 607 686L607 720A30 30 0 0 1 577 750L379 750A30 30 0 0 1 349 720Z"/><path fill="url(#c-f)" d="M835 80.4A111.5 111.5 0 0 1 816 179.9L607 449L570.7 420.8Z"/><path d="M746.1 75L537.6 343.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/></g><path fill="url(#c-m)" d="M276 33.3L518.2 345.1A86 86 0 0 1 382.4 450.6L140.2 138.7A86 86 0 0 1 276 33.3Z"/><path d="M175.8 138.9L361.6 378.2" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="16" stroke-linecap="round"/><circle cx="450.3" cy="397.9" r="40" fill="url(#c-c)"/><circle cx="450.3" cy="397.9" r="16" fill="#5F676F"/><circle cx="208.1" cy="86" r="20" fill="url(#c-c)"/></g></g></svg>

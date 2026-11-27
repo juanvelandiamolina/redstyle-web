@@ -1,0 +1,209 @@
+/* Red Style: dos mundos.
+   Elegante: cuero granate, acero, Newsreader.  Juvenil: Unbounded gordo, rojo de poste, talco, pegatinas.
+   Cada sección es una "sala" con su propio fondo; la web no se desliza, se cambia de sala. */
+
+:root {
+  --cuero: #3A0C12;
+  --vino: #561520;
+  --rojo: #D8182F;
+  --rojo-hondo: #A80F22;
+  --rojo-vivo: #FF5A67;
+  --talco: #F6E4E1;
+  --espuma: #FFF7F5;
+  --tinta: #22090D;
+
+  --f-ancha: 'Unbounded Variable', 'Arial Black', system-ui, sans-serif;
+  --f-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+
+  /* escala 1.333 */
+  --t-1: 0.75rem;
+  --t0: 0.875rem;
+  --t1: 1rem;
+  --t2: 1.3125rem;
+  --t3: 1.75rem;
+  --t4: 2.375rem;
+  --t5: 3.125rem;
+  --t6: 4.25rem;
+
+  --cabecera: 76px;
+  --tabbar: 0px;
+  --borde: 2px;
+  --radio-pegatina: 999px;
+  --facil: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* salas */
+[data-sala='cuero'] {
+  --fondo: var(--cuero);
+  --hoja: var(--vino);
+  --texto: var(--talco);
+  --texto-2: #D9B8B4;
+  --linea: rgba(246, 228, 225, .2);
+  --acento: var(--rojo-vivo);
+  --logo-red: #EC1E34;
+  --logo-style: var(--talco);
+}
+/* acero oscuro: la cuchilla sobre fondos claros */
+[data-sala='talco'], .acero-oscuro {
+  --acero-c1: #B9C0C7; --acero-c2: #5D656D; --acero-c3: #D5DAE0; --acero-c4: #727A82; --acero-c5: #3F464D;
+  --acero-i1: #E9EDF1; --acero-i2: #8E969E;
+  --cacha-1: #3A2A2C; --cacha-2: #0B0405;
+}
+[data-sala='talco'] {
+  --fondo: var(--talco);
+  --hoja: var(--espuma);
+  --texto: var(--tinta);
+  --texto-2: #6E3B41;
+  --linea: rgba(34, 9, 13, .16);
+  --acento: #C4142A;
+  --logo-red: var(--rojo);
+  --logo-style: var(--tinta);
+}
+[data-sala='rojo'] {
+  --fondo: var(--rojo);
+  --hoja: var(--espuma);
+  --texto: var(--espuma);
+  --texto-2: var(--espuma);
+  --linea: rgba(255, 247, 245, .35);
+  --acento: var(--espuma);
+  --logo-red: var(--tinta);
+  --logo-style: var(--espuma);
+  --cacha-1: #3A2A2C;
+  --cacha-2: #0B0405;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--f-ancha);
+  font-size: var(--t0);
+  font-weight: 400;
+  line-height: 1.5;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: var(--cabecera) minmax(0, 1fr);
+  transition: background-color .35s var(--facil), color .35s var(--facil);
+}
+
+main {
+  grid-row: 2;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+h1, h2, h3, p { margin: 0; }
+img, svg { max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.serif { font-family: var(--f-serif); font-optical-sizing: auto; }
+
+/* barras de desplazamiento con los colores de la sala: fina, sin flechas y con la punta redonda.
+   Se calcula en cada elemento (*), así una ventana clara dentro de una sala oscura también la tiene a tono. */
+* { --barra: color-mix(in srgb, var(--texto, #22090D) 28%, transparent); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--barra);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active {
+  background-color: var(--acento, #D8182F);
+  border-width: 2px;
+}
+/* Firefox no tiene ::-webkit-scrollbar: usa el estándar (en Chrome el estándar apagaría lo de arriba) */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--barra) transparent; }
+}
+
+/* lienzo de cada sala: llena el alto disponible y centra su contenido */
+.sala {
+  min-height: 100%;
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  padding: clamp(16px, 3vh, 40px) clamp(16px, 4vw, 56px) clamp(20px, 4vh, 48px);
+}
+
+/* botones */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  min-height: 48px;
+  padding: 0 1.5em;
+  border: var(--borde) solid transparent;
+  border-radius: 999px;
+  font-family: var(--f-ancha);
+  font-size: var(--t0);
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .15s var(--facil), background-color .2s, color .2s, border-color .2s;
+  white-space: nowrap;
+}
+.boton:active { transform: translateY(1px) scale(.98); }
+.boton-rojo { background: var(--rojo); color: #fff; }
+.boton-rojo:hover { background: var(--rojo-hondo); }
+[data-sala='rojo'] .boton-rojo { background: var(--tinta); }
+[data-sala='rojo'] .boton-rojo:hover { background: #000; }
+.boton-linea { border-color: currentColor; background: transparent; color: var(--texto); }
+.boton-linea:hover { background: var(--texto); color: var(--fondo); }
+
+/* pegatina troquelada: el guiño juvenil */
+.pegatina {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .55em 1.05em .6em;
+  border-radius: var(--radio-pegatina);
+  background: var(--espuma);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: var(--t0);
+  box-shadow: 0 0 0 4px #fff, 0 6px 0 4px rgba(0, 0, 0, .18);
+  text-decoration: none;
+  transform: rotate(var(--giro, -3deg));
+  transition: transform .2s var(--facil);
+}
+a.pegatina:hover { transform: rotate(0deg) scale(1.04); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* móvil: barra de secciones abajo, la cabecera solo lleva el logo */
+@media (max-width: 760px) {
+  :root { --cabecera: 60px; --tabbar: 68px; }
+  body { grid-template-rows: var(--cabecera) minmax(0, 1fr) calc(var(--tabbar) + env(safe-area-inset-bottom)); }
+}
+
+/* pantallas bajas: el contenido manda y se puede bajar dentro de la sala */
+@media (max-height: 640px) and (min-width: 761px) {
+  :root { --cabecera: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* transición entre salas */
+::view-transition-old(contenido) { animation: .18s var(--facil) both sale; }
+::view-transition-new(contenido) { animation: .32s var(--facil) both entra; }
+@keyframes sale { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes entra { from { opacity: 0; transform: translateY(14px); } }

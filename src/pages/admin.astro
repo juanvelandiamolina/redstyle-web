@@ -1,0 +1,308 @@
+---
+// Panel de administración de Red Style. Todo se pinta en el navegador a partir de los datos
+// que entrega datos.ts (ensayo: servidor local; real: Supabase, solo para correos autorizados).
+import Panel from '../layouts/Panel.astro';
+import Logo from '../components/Logo.astro';
+
+import { MODO } from '../lib/conexion';
+
+const ENSAYO = MODO === 'ensayo';
+const pestanas = [
+  { id: 'citas', texto: 'Citas' },
+  { id: 'servicios', texto: 'Servicios y precios' },
+  { id: 'lugares', texto: 'Lugares y horarios' },
+  { id: 'fotos', texto: 'Fotos' },
+  { id: 'historia', texto: 'Historia' },
+  { id: 'opiniones', texto: 'Opiniones' },
+  { id: 'negocio', texto: 'Contacto y empresa' },
+  { id: 'reglas', texto: 'Reglas de las citas' },
+  { id: 'clave', texto: 'Mi contraseña' },
+];
+---
+<Panel titulo="Panel | Red Style">
+  <header class="barra">
+    <a class="marca" href="/" aria-label="Ver la web"><Logo variante="horizontal" /></a>
+    <p class="nombre-panel">Panel</p>
+    {ENSAYO && <p class="modo">Modo ensayo: los cambios se guardan en este computador</p>}
+    <div class="sesion" data-sesion hidden>
+      <span data-admin-nombre></span>
+      <a href="/" target="_blank" rel="noopener">Ver la web</a>
+      <button type="button" data-salir-admin>Salir</button>
+    </div>
+  </header>
+
+  <main class="area">
+    <section class="entrar" data-entrar hidden>
+      <div class="entrar-caja">
+        <h1 class="serif">Panel de Red Style</h1>
+        <p class="serif">Aquí se cambian los precios, los horarios, las fotos y los datos de contacto. Solo entran los administradores.</p>
+        <form class="entrar-form" data-entrar-form novalidate>
+          <label class="campo-entrar">
+            <span>Correo</span>
+            <input name="correo" type="email" inputmode="email" autocomplete="username" required />
+          </label>
+          <label class="campo-entrar">
+            <span>Contraseña</span>
+            <input name="clave" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="boton boton-rojo">Entrar</button>
+        </form>
+        <p class="aviso-entrar" data-aviso-entrar role="alert"></p>
+        {ENSAYO && <p class="nota-ensayo">Modo ensayo: cualquier correo y contraseña entran como administrador de prueba.</p>}
+      </div>
+    </section>
+
+    <div class="panel" data-panel hidden>
+      <nav class="pestanas" aria-label="Secciones del panel">
+        {pestanas.map((p) => <button type="button" data-pestana={p.id}>{p.texto}</button>)}
+      </nav>
+
+      <div class="contenido">
+        <section data-hoja="citas" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Citas</h1>
+            <p>Las próximas primero.</p>
+          </header>
+          <div data-citas></div>
+        </section>
+
+        <section data-hoja="servicios" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Servicios y precios</h1>
+            <p>Cada servicio tiene un precio por lugar. Si dejas un precio vacío, ese servicio no se ofrece en ese lugar. El recargo del domicilio se suma aparte (pestaña Lugares). El orden es el de la web.</p>
+          </header>
+          <div data-servicios></div>
+          <button type="button" class="boton boton-linea" data-accion="agregar-servicio">Agregar servicio</button>
+        </section>
+
+        <section data-hoja="lugares" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Lugares y horarios</h1>
+            <p>Dónde atiende Santiago, en qué horario y cuánto cuesta el domicilio. La reserva solo ofrece horas dentro de estos horarios.</p>
+          </header>
+          <div class="lugares" data-lugares></div>
+        </section>
+
+        <section data-hoja="fotos" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Fotos</h1>
+            <p>Se reducen solas antes de subirlas. Las de clientes solo salen en la web si marcas que el cliente lo autorizó.</p>
+          </header>
+          <div data-fotos></div>
+        </section>
+
+        <section data-hoja="historia" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Historia</h1>
+            <p>Lo que se lee en la sección Historia, debajo del nombre de Santiago.</p>
+          </header>
+          <div data-historia></div>
+        </section>
+
+        <section data-hoja="opiniones" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Opiniones</h1>
+            <p>Las dejan los clientes en la página Opiniones. Ninguna sale en la web hasta que la publiques.</p>
+          </header>
+          <div data-opiniones></div>
+        </section>
+
+        <section data-hoja="negocio" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Contacto y empresa</h1>
+            <p>Los datos de contacto salen en la web. Los de la empresa también aparecen en los documentos legales.</p>
+          </header>
+          <div data-negocio></div>
+        </section>
+
+        <section data-hoja="reglas" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Reglas de las citas</h1>
+            <p>Se usan en la reserva y aparecen en los Términos y condiciones.</p>
+          </header>
+          <div data-reglas></div>
+        </section>
+
+        <section data-hoja="clave" hidden>
+          <header class="hoja-cabeza">
+            <h1 class="serif">Mi contraseña</h1>
+            <p>Cambia la contraseña con la que entras al panel. Usa al menos 8 caracteres.</p>
+          </header>
+          <form class="tarjeta stack form-clave" data-form-clave novalidate>
+            <input type="email" name="usuario" autocomplete="username" hidden data-clave-usuario />
+            <label class="campo"><span>Contraseña nueva</span><input name="nueva" type="password" autocomplete="new-password" minlength="8" required /></label>
+            <label class="campo"><span>Repítela</span><input name="repite" type="password" autocomplete="new-password" minlength="8" required /></label>
+            <button type="submit" class="boton boton-rojo" style="justify-self:start">Cambiar contraseña</button>
+            <p class="aviso-entrar" data-aviso-clave role="status"></p>
+          </form>
+        </section>
+      </div>
+
+      <div class="guardar" data-guardar>
+        <p data-estado role="status">Sin cambios</p>
+        <ul class="errores" data-errores hidden></ul>
+        <div class="guardar-acciones">
+          <button type="button" class="boton boton-linea" data-descartar disabled>Descartar</button>
+          <button type="button" class="boton boton-rojo" data-guardar-btn disabled>Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</Panel>
+
+<script>
+  import { iniciaPanel } from '../scripts/admin';
+  iniciaPanel();
+</script>
+
+<style>
+  .barra { display: flex; align-items: center; gap: 16px 22px; flex-wrap: wrap; padding: 14px clamp(16px, 3vw, 36px); border-bottom: 1px solid var(--linea); }
+  .marca { width: 150px; line-height: 0; }
+  .nombre-panel { font-weight: 800; font-size: var(--t1); }
+  .modo { padding: 4px 10px; border-radius: 999px; background: #fff3b0; color: #3d3200; font-size: 11px; font-weight: 600; }
+  .sesion { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: var(--t-1); }
+  .sesion button { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-size: var(--t-1); }
+
+  .area { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .entrar { display: grid; place-items: center; padding: 24px; }
+  .entrar-caja { max-width: 30rem; display: grid; gap: 18px; justify-items: start; }
+  .entrar h1 { font-style: italic; font-weight: 500; font-size: var(--t5); line-height: 1; }
+  .entrar p { font-size: 1.125rem; line-height: 1.5; }
+  .entrar-form { display: grid; gap: 12px; width: 100%; }
+  .campo-entrar { display: grid; gap: 6px; font-size: var(--t-1); font-weight: 700; }
+  .campo-entrar input {
+    width: 100%; padding: 12px 14px; border: 2px solid var(--linea); border-radius: 12px; background: #fff;
+    font-family: var(--f-serif); font-size: 1.0625rem; color: var(--tinta);
+  }
+  .campo-entrar input:focus { outline: none; border-color: var(--tinta); }
+  .entrar-form .boton { justify-self: start; min-width: 160px; }
+  .aviso-entrar { font-family: var(--f-ancha); font-size: var(--t-1) !important; font-weight: 600; color: var(--acento); }
+  .aviso-entrar:empty { display: none; }
+  .nota-ensayo { font-family: var(--f-ancha); font-size: var(--t-1) !important; color: var(--texto-2); }
+
+  .panel { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  .pestanas { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; border-right: 1px solid var(--linea); overflow: auto; }
+  .pestanas button { text-align: left; padding: 10px 14px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: var(--t0); font-weight: 600; }
+  .pestanas button:hover { background: var(--hoja); }
+  .pestanas button[aria-current='page'] { background: var(--tinta); color: var(--talco); }
+
+  .contenido { overflow: auto; padding: 26px clamp(16px, 3vw, 40px) 40px; min-height: 0; min-width: 0; }
+  .hoja-cabeza { margin-bottom: 20px; max-width: 46rem; }
+  .hoja-cabeza h1 { font-style: italic; font-weight: 500; font-size: var(--t4); line-height: 1.05; }
+  .hoja-cabeza p { margin-top: 8px; font-family: var(--f-serif); font-size: 1.0625rem; color: var(--texto-2); }
+
+  .guardar { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 12px clamp(16px, 3vw, 40px); border-top: 1px solid var(--linea); background: var(--espuma); }
+  .guardar p { font-size: var(--t-1); font-weight: 600; }
+  .guardar.sucio p { color: var(--acento); }
+  .errores { margin: 0; padding-left: 1.2em; font-size: var(--t-1); color: var(--acento); flex-basis: 100%; order: 3; }
+  .guardar-acciones { margin-left: auto; display: flex; gap: 10px; }
+  .guardar-acciones .boton:disabled { opacity: .45; cursor: default; }
+
+  @media (max-width: 860px) {
+    .panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .pestanas { grid-row: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--linea); padding: 10px 12px; }
+    .pestanas button { white-space: nowrap; font-size: var(--t-1); }
+    .sesion { margin-left: 0; }
+    .guardar-acciones { margin-left: 0; width: 100%; }
+    .guardar-acciones .boton { flex: 1; }
+  }
+</style>
+
+<style is:global>
+  /* Piezas que pinta el script (no llevan el atributo de ámbito de Astro). */
+  .panel .tarjeta { background: var(--hoja); border-radius: 16px; padding: 18px 20px; }
+  .panel .fila-campos { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+  .panel .campo { display: grid; gap: 5px; font-size: 11px; font-weight: 700; }
+  .panel .campo small { font-weight: 400; color: var(--texto-2); }
+  .panel .campo input:not([type='checkbox']), .panel .campo textarea {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--linea); border-radius: 10px; background: #fff;
+    font-family: var(--f-serif); font-size: 1rem; font-weight: 400; color: var(--tinta);
+  }
+  .panel .campo textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+  .panel .campo input:focus, .panel .campo textarea:focus { outline: none; border-color: var(--tinta); }
+  .panel .marca-check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-1); font-weight: 600; cursor: pointer; }
+  .panel .marca-check input { width: 18px; height: 18px; accent-color: var(--rojo); }
+  .panel .mini { border: 0; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: var(--t-1); font-weight: 600; color: var(--texto-2); }
+  .panel .mini:hover { background: var(--talco); color: var(--tinta); }
+  .panel .mini.peligro:hover { color: var(--rojo-hondo); }
+
+  .panel .lista-servicios { display: grid; gap: 10px; margin-bottom: 16px; }
+  .panel .servicio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: start; }
+  .panel .servicio .fila-campos { grid-template-columns: 1.1fr 1.6fr 90px; }
+  .panel .servicio .fila-campos.precios-lugar { grid-template-columns: repeat(3, minmax(0, 170px)); }
+  .panel .precios-lugar input::placeholder { color: var(--texto-2); font-style: italic; opacity: .7; }
+
+  .panel .opiniones-titulo { display: flex; align-items: center; gap: 10px; margin: 22px 0 6px; font-size: var(--t2); font-weight: 800; }
+  .panel .opiniones-titulo:first-child { margin-top: 0; }
+  .panel .opiniones-titulo span { padding: 2px 10px; border-radius: 999px; background: var(--hoja); font-size: var(--t-1); }
+  .panel .opiniones-nota { margin-bottom: 10px; color: var(--texto-2); }
+  .panel .opinion-recibida { display: grid; gap: 8px; max-width: 46rem; }
+  .panel .opinion-recibida.pendiente { border-left: 4px solid var(--rojo); }
+  .panel .opinion-recibida.rechazada { opacity: .6; }
+  .panel .opinion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: var(--t-1); }
+  .panel .opinion-cabeza > span:not(.estado-foto) { color: var(--texto-2); }
+  .panel .opinion-recibida blockquote { margin: 0; font-style: italic; font-size: 1.125rem; line-height: 1.45; }
+  .panel .opinion-correo { font-size: var(--t-1); color: var(--texto-2); }
+  .panel .boton.chico { min-height: 36px; padding: 0 1.1em; font-size: var(--t-1); }
+  .panel .form-clave { max-width: 26rem; }
+  .panel .aviso-entrar { font-size: var(--t-1); font-weight: 600; color: var(--acento); }
+  .panel .aviso-entrar.bien { color: #1d6b35; }
+  .panel .aviso-entrar:empty { display: none; }
+  .panel .servicio-acciones { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .panel .servicio.adicional { border-left: 4px solid var(--rojo); }
+
+  .panel .lugares { display: grid; gap: 16px; }
+  .panel .lugar-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .panel .lugar-cabeza h2 { font-size: var(--t2); font-weight: 800; }
+  .panel .lugar-cuerpo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 28px; }
+  .panel .apagado .lugar-cuerpo { opacity: .45; }
+  .panel .horario { display: grid; gap: 6px; align-content: start; }
+  .panel .horario-fila { display: grid; grid-template-columns: 112px 1fr 1fr; gap: 8px; align-items: center; font-size: var(--t-1); }
+  .panel .horario-fila input[type='time'] { padding: 7px 8px; border: 2px solid var(--linea); border-radius: 8px; background: #fff; font-family: var(--f-ancha); font-size: 12px; }
+  .panel .horario-fila input[type='time']:disabled { opacity: .35; }
+  .panel .stack { display: grid; gap: 12px; }
+
+  .panel .fotos-barbero { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 22px; }
+  .panel .marco { aspect-ratio: 4 / 5; border-radius: 14px; background: var(--talco); overflow: hidden; display: grid; place-items: center; font-size: 11px; color: var(--texto-2); text-align: center; padding: 8px; }
+  .panel .marco img { width: 100%; height: 100%; object-fit: cover; }
+  .panel .botones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .panel .subir { position: relative; overflow: hidden; }
+  .panel .subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .panel .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+  .panel .foto-cliente { display: grid; gap: 8px; }
+  .panel .foto-cliente img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .panel .foto-cliente.sin-permiso img { filter: grayscale(.8); opacity: .7; }
+  .panel .estado-foto { font-size: 11px; font-weight: 700; }
+  .panel .estado-foto.si { color: #1d6b35; }
+  .panel .estado-foto.no { color: var(--rojo-hondo); }
+  .panel .permiso { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--talco); font-family: var(--f-serif); font-size: .9375rem; line-height: 1.45; }
+
+  .panel .citas { width: 100%; border-collapse: collapse; font-size: var(--t-1); }
+  .panel .citas th { text-align: left; padding: 0 10px 8px 0; border-bottom: 2px solid var(--tinta); font-size: 11px; }
+  .panel .citas td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  .panel .citas tr.pasada { opacity: .5; }
+  .panel .citas .serif { font-size: .9375rem; }
+  .panel .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--talco); font-size: 10px; font-weight: 700; margin: 2px 4px 0 0; }
+  .panel .chip.si { background: #d9f0de; color: #1d6b35; }
+  .panel .vacio-panel { padding: 28px; border-radius: 16px; background: var(--hoja); font-family: var(--f-serif); font-size: 1.125rem; max-width: 40rem; }
+
+  @media (max-width: 1100px) {
+    .panel .servicio .fila-campos { grid-template-columns: 1fr 1fr; }
+    .panel .servicio .fila-campos.precios-lugar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel .lugar-cuerpo { grid-template-columns: 1fr; }
+  }
+  .panel .horario-fila input[type='time'] { min-width: 0; width: 100%; }
+  .panel .lugar-cabeza { flex-wrap: wrap; }
+  .panel .tarjeta { min-width: 0; }
+  @media (max-width: 860px) {
+    .panel .horario-fila { grid-template-columns: 1fr 1fr; }
+    .panel .horario-fila .marca-check { grid-column: 1 / -1; }
+    .panel .servicio { grid-template-columns: 1fr; }
+    .panel .servicio-acciones { flex-direction: row; justify-content: flex-end; }
+    .panel .citas thead { display: none; }
+    .panel .citas, .panel .citas tbody, .panel .citas tr, .panel .citas td { display: block; }
+    .panel .citas tr { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+    .panel .citas td { border: 0; padding: 2px 0; }
+    .panel .fotos-barbero { grid-template-columns: 120px minmax(0, 1fr); }
+  }
+</style>

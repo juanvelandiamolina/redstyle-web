@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import { SERVICIOS, LUGARES, pesos, precioEn, precioTexto, enLugar, dondeVisible, type Servicio, type LugarId } from '../lib/negocio';
+const principales = SERVICIOS.filter((s) => !s.adicional);
+const adicionales = SERVICIOS.filter((s) => s.adicional);
+const inicial = LUGARES[0]?.id ?? 'barberia';
+
+// Lo que muestra cada servicio en cada lugar. Si ahí no se hace, dice dónde sí y su enlace lleva a ese lugar.
+const ficha = (s: Servicio) =>
+  Object.fromEntries(
+    LUGARES.map((l) => {
+      const otros = LUGARES.filter((o) => precioEn(s, o.id) !== null);
+      const aqui = precioEn(s, l.id) !== null;
+      const destino: LugarId = aqui ? l.id : (otros[0]?.id ?? l.id);
+      return [l.id, {
+        texto: aqui ? precioTexto(s, l.id) : otros.length ? 'Solo ' + otros.map((o) => enLugar(o.id)).join(' y ') : 'No disponible',
+        aqui,
+        href: `/reservar?lugar=${destino}&servicio=${s.id}`,
+      }];
+    }),
+  );
+const fichas = Object.fromEntries(SERVICIOS.map((s) => [s.id, ficha(s)]));
+// Debajo del selector: dónde queda y, a domicilio, el recargo.
+const notas = Object.fromEntries(
+  LUGARES.map((l) => [l.id, dondeVisible(l) + (l.recargo > 0 ? `. Se suman ${pesos(l.recargo)} por el desplazamiento.` : '.')]),
+);
+---
+<Base titulo="Servicios y precios | Red Style" sala="cuero">
+  <section class="sala servicios" data-precios-lugar>
+    <header class="intro">
+      <h1 class="titulo serif">Servicios y precios</h1>
+      <p class="texto serif">Precios en pesos colombianos. Pagas al terminar. Cambian según dónde te atienda Santiago.</p>
+
+      <fieldset class="donde">
+        <legend>¿Dónde te atiende?</legend>
+        <div class="selector">
+          {LUGARES.map((l) => (
+            <label>
+              <input type="radio" name="lugar-precios" value={l.id} checked={l.id === inicial} />
+              <span>{l.corto}</span>
+            </label>
+          ))}
+        </div>
+        <p class="nota serif" data-nota aria-live="polite">{notas[inicial]}</p>
+      </fieldset>
+
+      <a class="boton boton-rojo" href={`/reservar?lugar=${inicial}`} data-reservar>Reservar cita</a>
+    </header>
+
+    <div class="carta">
+      <ul class="lista">
+        {principales.map((s) => {
+          const f = fichas[s.id][inicial];
+          return (
+            <li class:list={{ fuera: !f.aqui }} data-servicio={s.id}>
+              <a href={f.href} aria-label={`Reservar ${s.nombre}, ${f.texto}`}>
+                <span class="fila">
+                  <span class="nombre">{s.nombre}</span>
+                  <span class="puntos" aria-hidden="true"></span>
+                  <span class="precio" data-precio>{f.texto}</span>
+                </span>
+                <span class="detalle"><span class="serif">{s.detalle}</span><span class="min">{s.minutos} min</span></span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      {adicionales.length > 0 && <div class="sumar">
+        <p class="sumar-titulo">Para sumar a tu corte</p>
+        <ul>
+          {adicionales.map((s) => {
+            const f = fichas[s.id][inicial];
+            return <li class:list={{ fuera: !f.aqui }} data-servicio={s.id}><span>{s.nombre}</span><span class="serif detalle-corto">{s.detalle}</span><strong data-precio>{f.aqui ? '+' + f.texto : f.texto}</strong></li>;
+          })}
+        </ul>
+      </div>}
+    </div>
+  </section>
+</Base>
+
+<script type="application/json" id="datos-precios" set:html={JSON.stringify({ fichas, notas, adicionales: adicionales.map((s) => s.id) }).replace(/</g, '\\u003c')} />
+
+<script>
+  type Ficha = { texto: string; aqui: boolean; href: string };
+  type Datos = { fichas: Record<string, Record<string, Ficha>>; notas: Record<string, string>; adicionales: string[] };
+
+  function inicia() {
+    const raiz = document.querySelector<HTMLElement>('[data-precios-lugar]');
+    const isla = document.getElementById('datos-precios');
+    if (!raiz || !isla || raiz.dataset.listo) return;
+    raiz.dataset.listo = '1';
+    const D = JSON.parse(isla.textContent ?? '{}') as Datos;
+
+    const pinta = (lugar: string) => {
+      raiz.querySelectorAll<HTMLElement>('[data-servicio]').forEach((li) => {
+        const f = D.fichas[li.dataset.servicio!]?.[lugar];
+        if (!f) return;
+        li.classList.toggle('fuera', !f.aqui);
+        const precio = li.querySelector('[data-precio]')!;
+        precio.textContent = f.aqui && D.adicionales.includes(li.dataset.servicio!) ? '+' + f.texto : f.texto;
+        const a = li.querySelector('a');
+        if (a) {
+          a.href = f.href;
+          a.setAttribute('aria-label', `Reservar ${li.querySelector('.nombre')?.textContent}, ${f.texto}`);
+        }
+      });
+      raiz.querySelector('[data-nota]')!.textContent = D.notas[lugar] ?? '';
+      raiz.querySelector<HTMLAnchorElement>('[data-reservar]')!.href = `/reservar?lugar=${lugar}`;
+    };
+
+    raiz.addEventListener('change', (ev) => {
+      const t = ev.target as HTMLInputElement;
+      if (t.name === 'lugar-precios') pinta(t.value);
+    });
+    // Al volver con «atrás», el navegador puede dejar marcado otro lugar: se pinta el que esté marcado.
+    const marcado = raiz.querySelector<HTMLInputElement>('[name="lugar-precios"]:checked');
+    if (marcado) pinta(marcado.value);
+  }
+  document.addEventListener('astro:page-load', inicia);
+</script>
+
+<style>
+  .servicios {
+    display: grid;
+    grid-template-columns: minmax(260px, .8fr) minmax(0, 1.6fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+  .titulo {
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(2.6rem, 4.6vw, var(--t6));
+    line-height: .98;
+    letter-spacing: -.015em;
+  }
+  .texto { margin: 22px 0 20px; font-size: 1.125rem; line-height: 1.55; color: var(--texto-2); max-width: 24em; }
+
+  /* selector de lugar: tres pastillas */
+  .donde { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; }
+  .donde legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: var(--t0); }
+  .selector { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--hoja); max-width: 100%; }
+  .selector label { position: relative; flex: 1 1 0; min-width: 0; }
+  .selector input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .selector span {
+    display: block;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: var(--t0);
+    text-align: center;
+    white-space: nowrap;
+    color: var(--texto-2);
+    transition: background-color .2s, color .2s;
+  }
+  .selector input:hover + span { color: var(--texto); }
+  .selector input:checked + span { background: var(--talco); color: var(--tinta); }
+  .selector input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .nota { margin-top: 10px; font-style: italic; font-size: 1rem; line-height: 1.45; color: var(--texto-2); max-width: 26em; }
+
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .lista a {
+    display: grid;
+    gap: 4px;
+    padding: 16px 0 14px;
+    border-bottom: 1px solid var(--linea);
+    text-decoration: none;
+  }
+  .fila { display: flex; align-items: baseline; gap: 10px; }
+  .nombre { font-weight: 800; font-size: var(--t2); letter-spacing: -.01em; line-height: 1.15; }
+  .puntos { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--linea); transform: translateY(-5px); }
+  .precio { font-weight: 700; font-size: var(--t1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .detalle { display: flex; justify-content: space-between; gap: 12px; font-size: 1rem; color: var(--texto-2); }
+  .detalle .serif { font-style: italic; }
+  .min { font-size: var(--t-1); white-space: nowrap; }
+  .lista a:hover .nombre { color: var(--acento); }
+  .lista a:hover .puntos { border-color: var(--acento); }
+  /* servicio que no se hace en el lugar elegido: se ve apagado y dice dónde sí */
+  .fuera .nombre { opacity: .5; }
+  .fuera .precio { font-size: var(--t-1); font-weight: 600; color: var(--texto-2); white-space: normal; text-align: right; }
+
+  .sumar {
+    margin-top: 28px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: var(--hoja);
+  }
+  .sumar-titulo { font-weight: 700; font-size: var(--t0); margin-bottom: 8px; }
+  .sumar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .sumar li { display: grid; grid-template-columns: 9rem 1fr auto; gap: 12px; align-items: baseline; font-size: var(--t0); }
+  .sumar li.fuera { opacity: .55; }
+  .detalle-corto { font-style: italic; color: var(--texto-2); font-size: .9375rem; }
+
+  @media (max-width: 1100px) {
+    .lista { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .servicios { grid-template-columns: 1fr; align-content: start; gap: 24px; }
+    .texto { margin: 14px 0 16px; font-size: 1.0625rem; }
+    .donde { margin-bottom: 18px; }
+    .selector { display: flex; }
+  }
+  @media (max-width: 520px) {
+    .nombre { font-size: var(--t1); }
+    .selector span { padding: 10px 8px; }
+    .sumar li { grid-template-columns: 1fr auto; }
+    .detalle-corto { display: none; }
+  }
+</style>

@@ -1,0 +1,331 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import Consentimiento from '../components/Consentimiento.astro';
+import { SERVICIOS, LUGARES, REGLAS, pesos, dondeVisible, datosReserva } from '../lib/negocio';
+import { LEGAL, ACEPTACIONES, AVISO_PRIVACIDAD } from '../lib/legal';
+
+// El script de la reserva no importa negocio.json (llevaría al navegador la dirección del estudio):
+// recibe solo lo público en esta isla de datos.
+const isla = JSON.stringify({ ...datosReserva(), versionLegal: LEGAL.version }).replace(/</g, '\\u003c');
+
+// Primero se elige el lugar y después el servicio: los precios dependen del lugar, así que los pinta el script.
+const principales = SERVICIOS.filter((s) => !s.adicional);
+const adicionales = SERVICIOS.filter((s) => s.adicional);
+---
+<Base titulo="Reservar cita | Red Style" sala="talco">
+  <section class="sala reservar">
+    <aside class="ticket" aria-label="Resumen de tu cita">
+      <div class="poste" aria-hidden="true"></div>
+      <p class="ticket-titulo">Tu turno</p>
+      <dl class="ticket-datos">
+        <div><dt>Lugar</dt><dd data-t="lugar">Sin elegir</dd></div>
+        <div><dt>Servicio</dt><dd data-t="servicio">Sin elegir</dd></div>
+        <div><dt>Día</dt><dd data-t="dia">Sin elegir</dd></div>
+        <div><dt>Hora</dt><dd data-t="hora">Sin elegir</dd></div>
+      </dl>
+      <div class="ticket-total">
+        <span>Total</span>
+        <strong data-t="total">$0</strong>
+      </div>
+      <p class="ticket-nota serif">Pagas al terminar, en {REGLAS.pago}.</p>
+    </aside>
+
+    <form class="pasos" id="reserva" novalidate>
+      <ol class="indicador">
+        <li><button type="button" data-ir="1" aria-current="step"><span>1</span> Lugar</button></li>
+        <li><button type="button" data-ir="2" disabled><span>2</span> Servicio</button></li>
+        <li><button type="button" data-ir="3" disabled><span>3</span> Día y hora</button></li>
+        <li><button type="button" data-ir="4" disabled><span>4</span> Tus datos</button></li>
+      </ol>
+
+      <fieldset class="paso" data-paso="1">
+        <legend class="paso-titulo">¿Dónde te atiende?</legend>
+        <div class="opciones lugares">
+          {LUGARES.map((l) => (
+            <label class="opcion lugar">
+              <input type="radio" name="lugar" value={l.id} />
+              <span class="opcion-nombre">{l.nombre}</span>
+              <span class="opcion-donde">{dondeVisible(l)}</span>
+              <span class="opcion-detalle serif">{l.nota}</span>
+              <span class="opcion-meta">{l.recargo > 0 ? <><span>Recargo</span><strong>+{pesos(l.recargo)}</strong></> : <span>Sin recargo</span>}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="2" hidden>
+        <legend class="paso-titulo">¿Qué te hacemos?</legend>
+        <p class="precios-de serif" data-precios-de></p>
+        <div class="opciones servicios">
+          {principales.map((s) => (
+            <label class="opcion" data-opcion={s.id}>
+              <input type="radio" name="servicio" value={s.id} />
+              <span class="opcion-nombre">{s.nombre}</span>
+              {s.detalle && <span class="opcion-detalle serif">{s.detalle}</span>}
+              <span class="opcion-meta"><span>{s.minutos} min</span><strong data-precio></strong></span>
+            </label>
+          ))}
+        </div>
+        {adicionales.length > 0 && <p class="sub">Súmale</p>}
+        <div class="extras" hidden={adicionales.length === 0}>
+          {adicionales.map((s) => (
+            <label class="extra" data-opcion={s.id}>
+              <input type="checkbox" name="adicional" value={s.id} />
+              <span>{s.nombre}</span><strong data-precio></strong>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="3" hidden>
+        <legend class="paso-titulo">¿Cuándo?</legend>
+        <div class="dias" role="radiogroup" aria-label="Día" data-dias></div>
+        <div class="horas" role="radiogroup" aria-label="Hora" data-horas>
+          <p class="sin-horas serif">Elige un día para ver las horas libres.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="4" hidden>
+        <legend class="paso-titulo">Tus datos</legend>
+        <p class="datos-texto serif">No necesitas cuenta. Con esto Santiago te confirma la cita por WhatsApp.</p>
+        <div class="campos">
+          <label class="campo">
+            <span>Nombre</span>
+            <input name="nombre" autocomplete="name" maxlength="80" required />
+          </label>
+          <label class="campo">
+            <span>WhatsApp</span>
+            <input name="telefono" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567" required />
+          </label>
+          <label class="campo ancho">
+            <span>Correo</span>
+            <input name="correo" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="tucorreo@ejemplo.com" required />
+          </label>
+          <label class="campo ancho" data-solo-domicilio hidden>
+            <span>Dirección para el domicilio</span>
+            <input name="direccion" autocomplete="street-address" placeholder="Calle, número, apartamento y barrio" />
+          </label>
+          <label class="campo ancho">
+            <span>Algo que Santiago deba saber <em>(opcional)</em></span>
+            <textarea name="nota" rows="2" placeholder="Alergias, una foto que le vas a mostrar, si es tu primera vez…"></textarea>
+          </label>
+          <label class="trampa" aria-hidden="true">Sitio web <input name="sitio" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="aceptaciones" data-aceptaciones>
+          <Consentimiento items={ACEPTACIONES} aviso={AVISO_PRIVACIDAD} titulo="Antes de confirmar" />
+        </div>
+      </fieldset>
+      <p class="error" role="alert" data-error></p>
+
+      <div class="navegacion">
+        <button type="button" class="boton boton-linea" data-atras hidden>Atrás</button>
+        <button type="button" class="boton boton-rojo" data-siguiente>Continuar</button>
+      </div>
+    </form>
+
+    <div class="hecho" data-hecho hidden tabindex="-1">
+      <p class="hecho-titulo">Cita reservada</p>
+      <p class="hecho-texto serif" data-hecho-texto></p>
+      <div class="hecho-acciones">
+        <a class="boton boton-rojo" data-calendario target="_blank" rel="noopener">Añadir a mi calendario</a>
+        <a class="boton boton-linea" data-whatsapp target="_blank" rel="noopener"><Icono nombre="whatsapp" /> Escribirle a Santiago</a>
+      </div>
+      <button type="button" class="otra" data-otra>Reservar otra cita</button>
+    </div>
+  </section>
+</Base>
+
+<script type="application/json" id="datos-reserva" set:html={isla} />
+
+<script>
+  import { iniciaReserva } from '../scripts/reserva';
+  document.addEventListener('astro:page-load', iniciaReserva);
+</script>
+
+<style>
+  .reservar {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+
+  /* ---------- ticket de turno ---------- */
+  .ticket {
+    position: sticky;
+    top: 0;
+    background: var(--cuero);
+    color: var(--talco);
+    border-radius: 16px 16px 6px 6px;
+    padding: 0 24px 22px;
+    overflow: hidden;
+    /* borde inferior troquelado */
+    -webkit-mask: radial-gradient(9px at 50% 100%, #0000 98%, #000) 50% / 22px 100%;
+    mask: radial-gradient(9px at 50% 100%, #0000 98%, #000) 50% / 22px 100%;
+    padding-bottom: 34px;
+  }
+  .poste {
+    height: 14px;
+    margin: 0 -24px 20px;
+    background: repeating-linear-gradient(-45deg, var(--rojo) 0 10px, var(--espuma) 10px 20px);
+  }
+  .ticket-titulo { font-size: var(--t2); font-weight: 800; letter-spacing: -.01em; }
+  .ticket-datos { margin: 18px 0 0; display: grid; gap: 12px; }
+  .ticket-datos div { display: grid; gap: 1px; padding-bottom: 12px; border-bottom: 1px dashed rgba(246, 228, 225, .25); }
+  .ticket-datos dt { font-size: var(--t-1); color: #D9B8B4; }
+  .ticket-datos dd { margin: 0; font-weight: 600; font-size: var(--t0); }
+  .ticket-datos dd.vacio { color: rgba(246, 228, 225, .45); font-weight: 400; }
+  .ticket-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; }
+  .ticket-total strong { font-size: var(--t3); font-weight: 800; color: #fff; }
+  .ticket-nota { margin-top: 10px; font-style: italic; font-size: .9375rem; color: #D9B8B4; }
+
+  /* ---------- pasos ---------- */
+  .pasos { min-width: 0; display: flex; flex-direction: column; min-height: 100%; }
+  .indicador { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .indicador button {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 0; border: 0; background: none; cursor: pointer;
+    font-size: var(--t0); font-weight: 500; color: var(--texto-2);
+  }
+  .indicador button span {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid currentColor; font-size: 12px; font-weight: 700;
+  }
+  .indicador button:disabled { cursor: default; opacity: .45; }
+  .indicador button[aria-current='step'] { color: var(--texto); font-weight: 700; }
+  .indicador button[aria-current='step'] span { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+  .indicador button.listo span { background: var(--tinta); border-color: var(--tinta); color: var(--talco); }
+
+  .paso { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .paso-titulo {
+    padding: 0;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.9rem, 3vw, var(--t4));
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+
+  .opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .opcion {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 16px 18px;
+    background: var(--hoja);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s var(--facil);
+  }
+  .opcion:hover { border-color: var(--linea); }
+  .opcion input { position: absolute; opacity: 0; pointer-events: none; }
+  .opcion:has(input:checked) { border-color: var(--rojo); box-shadow: 0 0 0 1px var(--rojo); }
+  .opcion:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .opcion-nombre { font-weight: 700; font-size: .9375rem; }
+  .opcion-donde { font-size: var(--t-1); font-weight: 600; color: var(--acento); }
+  .opcion-detalle { font-size: .9375rem; font-style: italic; color: var(--texto-2); line-height: 1.35; }
+  .opcion-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; font-size: var(--t-1); color: var(--texto-2); }
+  .opcion-meta strong { font-size: var(--t0); color: var(--texto); font-weight: 800; }
+  .lugares { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lugar { padding: 20px; }
+
+  .sub { margin: 20px 0 10px; font-size: var(--t0); font-weight: 700; }
+  .extras { display: flex; flex-wrap: wrap; gap: 10px; }
+  .extra {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 999px; background: var(--hoja);
+    border: 2px solid transparent; cursor: pointer; font-size: var(--t0); font-weight: 500;
+  }
+  .extra input { accent-color: var(--rojo); width: 16px; height: 16px; margin: 0; }
+  .extra:has(input:checked) { border-color: var(--rojo); }
+  .extra strong { font-weight: 800; }
+
+
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; max-width: 760px; }
+  .campo { display: grid; gap: 6px; font-size: var(--t-1); font-weight: 600; }
+  .campo em { font-weight: 400; font-style: normal; color: var(--texto-2); }
+  .campo.ancho { grid-column: 1 / -1; }
+  .campo input, .campo textarea {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--linea);
+    background: var(--hoja); font-family: var(--f-serif); font-size: 1.0625rem; resize: vertical;
+  }
+  .campo input:focus, .campo textarea:focus { border-color: var(--tinta); outline: none; }
+  .campo input[aria-invalid='true'] { border-color: var(--rojo); }
+  .aviso { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: var(--t-1); color: var(--texto-2); }
+
+  .datos-texto { margin: -10px 0 16px; font-style: italic; font-size: 1.0625rem; color: var(--texto-2); }
+  .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .aceptaciones { margin-top: 18px; }
+  .precios-de { margin: -10px 0 16px; font-style: italic; font-size: 1.0625rem; color: var(--texto-2); }
+
+  .error { min-height: 1.5em; margin-top: 14px; color: var(--acento); font-weight: 600; font-size: var(--t-1); }
+  .navegacion { display: flex; gap: 12px; margin-top: auto; padding-top: 12px; }
+  .navegacion [data-siguiente] { min-width: 200px; }
+
+  /* ---------- confirmación ---------- */
+  .hecho { grid-column: 2; align-self: center; max-width: 560px; }
+  .hecho:focus { outline: none; }
+  .hecho-titulo { font-size: clamp(2.4rem, 5vw, var(--t6)); font-weight: 900; line-height: .95; letter-spacing: -.02em; color: var(--rojo); }
+  .hecho-texto { margin-top: 18px; font-size: 1.1875rem; line-height: 1.55; }
+  .hecho-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .otra { margin-top: 18px; background: none; border: 0; padding: 6px 0; text-decoration: underline; cursor: pointer; font-size: var(--t-1); color: var(--texto-2); }
+
+  @media (max-width: 1100px) {
+    .lugares { grid-template-columns: 1fr; }
+    .lugar { padding: 16px 18px; }
+  }
+  @media (max-width: 860px) {
+    .reservar { grid-template-columns: 1fr; gap: 16px; align-content: start; }
+    .ticket {
+      position: static;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px 22px; border-radius: 14px 14px 4px 4px;
+    }
+    .poste { display: none; }
+    .ticket-titulo { font-size: var(--t0); }
+    .ticket-datos, .ticket-nota { display: none; }
+    .ticket-total { margin: 0; gap: 10px; }
+    .ticket-total strong { font-size: var(--t2); }
+    .hecho { grid-column: 1; }
+  }
+  @media (max-width: 760px) {
+    .indicador { gap: 4px 12px; margin-bottom: 16px; }
+    .indicador button { font-size: 0; gap: 0; }
+    .indicador button span { font-size: 12px; }
+    .indicador button[aria-current='step'] { font-size: var(--t-1); gap: 8px; }
+    .opciones { grid-template-columns: 1fr; gap: 8px; }
+    .opcion { padding: 12px 14px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+    .opcion > :not(.opcion-meta) { grid-column: 1; }
+    .opcion-meta { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; align-items: flex-end; justify-content: center; margin-top: 0; }
+    .campos { grid-template-columns: 1fr; }
+    .navegacion { position: sticky; bottom: 0; background: var(--fondo); padding: 12px 0 4px; }
+    .navegacion [data-siguiente] { flex: 1; min-width: 0; }
+  }
+</style>
+
+<style is:global>
+  /* días y horas los crea el script: sus estilos no pueden ir con ámbito */
+  .reservar .dias { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; }
+  .reservar .dias button, .reservar .horas button {
+    border: 2px solid transparent; background: var(--hoja); cursor: pointer; border-radius: 12px;
+  }
+  .reservar .dias button { flex: none; display: grid; justify-items: center; gap: 0; width: 66px; padding: 10px 0; }
+  .reservar .dias .dsem { font-size: var(--t-1); color: var(--texto-2); }
+  .reservar .dias .dnum { font-size: var(--t2); font-weight: 800; line-height: 1.2; }
+  .reservar .dias .dmes { font-size: 11px; color: var(--texto-2); }
+  .reservar .dias button:disabled { opacity: .35; cursor: not-allowed; background: transparent; border: 2px dashed var(--linea); }
+  .reservar .dias button[aria-checked='true'] { background: var(--tinta); color: var(--talco); }
+  .reservar .dias button[aria-checked='true'] .dsem, .reservar .dias button[aria-checked='true'] .dmes { color: #D9B8B4; }
+  .reservar .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 16px; }
+  .reservar .horas button { padding: 12px 0; font-weight: 600; font-size: var(--t0); }
+  .reservar .horas button:disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; background: transparent; border: 2px dashed var(--linea); }
+  .reservar .horas button[aria-checked='true'] { background: var(--rojo); color: #fff; }
+  .reservar .horas button:not(:disabled):hover, .reservar .dias button:not(:disabled):hover { border-color: var(--linea); }
+  .reservar .sin-horas { grid-column: 1 / -1; font-style: italic; font-size: 1.0625rem; color: var(--texto-2); }
+  .reservar .ticket-total strong { text-align: right; line-height: 1; }
+  .reservar .ticket-total small { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; color: #D9B8B4; }
+</style>

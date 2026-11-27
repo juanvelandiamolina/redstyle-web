@@ -1,0 +1,13 @@
+---
+// Firma de quien hizo la web, al pie de Contacto y de los documentos legales.
+const AUTOR = { firma: 'JV', perfil: 'https://github.com/juanvelandiamolina' };
+---
+<p class="credito">
+  Web hecha por <a href={AUTOR.perfil} target="_blank" rel="noopener noreferrer" title="Ver el perfil de GitHub de JV">{AUTOR.firma}</a>
+</p>
+
+<style>
+  .credito { font-family: var(--f-ancha); font-size: 11px; line-height: 1.6; color: var(--texto-2); }
+  .credito a { color: var(--texto); font-weight: 700; text-underline-offset: 3px; }
+  .credito a:hover { color: var(--acento); }
+</style>

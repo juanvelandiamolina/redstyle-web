@@ -1,0 +1,28 @@
+{
+  "name": "redstyle-web",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Web de reservas para una barbería: servicios, precios por lugar, reserva sin cuenta, opiniones y panel de administración. Astro estático.",
+  "author": "Juan Pablo Velandia Molina (https://github.com/juanvelandiamolina)",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "logo": "node scripts/genera-logo.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/unbounded": "^5.3.0",
+    "@supabase/supabase-js": "^2.119.1",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/unbounded": "^5.3.0",
+    "opentype.js": "^2.0.0",
+    "typescript": "^6.0.3"
+  }
+}

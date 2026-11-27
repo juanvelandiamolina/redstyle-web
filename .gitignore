@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Modo ensayo: fotos subidas desde el panel y citas/opiniones de prueba
+public/subidas/
+.ensayo/
+
+# Ajustes locales del editor
+.vscode/

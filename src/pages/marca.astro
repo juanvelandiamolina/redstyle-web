@@ -1,0 +1,52 @@
+---
+// Hoja de marca: no sale en el menú; sirve para revisar el logo y descargar sus versiones.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+
+const archivos = [
+  ['red-style-horizontal-oscuro.svg', 'Horizontal, fondo cuero'],
+  ['red-style-horizontal-claro.svg', 'Horizontal, fondo talco'],
+  ['red-style-horizontal-una-tinta.svg', 'Horizontal, una tinta'],
+  ['red-style-apilado-oscuro.svg', 'Apilado, fondo cuero'],
+  ['red-style-apilado-claro.svg', 'Apilado, fondo talco'],
+  ['red-style-apilado-una-tinta.svg', 'Apilado, una tinta'],
+  ['isotipo-rojo.svg', 'Isotipo rojo (favicon y perfil)'],
+  ['isotipo-cuero.svg', 'Isotipo cuero'],
+];
+---
+<Base titulo="Marca | Red Style" sala="cuero">
+  <section class="sala marca">
+    <div class="hoja-grande">
+      <Logo variante="y" brillo class="y-grande" />
+    </div>
+    <div class="versiones">
+      <div class="muestra cuero"><Logo variante="horizontal" /></div>
+      <div class="muestra talco acero-oscuro"><Logo variante="horizontal" /></div>
+      <div class="muestra talco acero-oscuro"><img src="/marca/red-style-horizontal-una-tinta.svg" alt="Red Style a una tinta" /></div>
+      <div class="fila">
+        <div class="muestra talco apilado acero-oscuro"><Logo variante="apilado" /></div>
+        <img class="iso" src="/marca/isotipo-rojo.svg" alt="Isotipo rojo" />
+        <img class="iso" src="/marca/isotipo-cuero.svg" alt="Isotipo cuero" />
+      </div>
+      <ul class="descargas">
+        {archivos.map(([f, t]) => <li><a href={`/marca/${f}`} download>{t}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .marca { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: center; }
+  .hoja-grande { display: grid; place-items: center; }
+  .hoja-grande :global(.y-grande) { width: min(100%, 420px); }
+  .versiones { display: grid; gap: 14px; }
+  .muestra { padding: 22px 26px; border-radius: 14px; }
+  .muestra.cuero { background: var(--vino); --logo-red: var(--rojo-vivo); --logo-style: var(--talco); }
+  .muestra.talco { background: var(--talco); --logo-red: var(--rojo); --logo-style: var(--tinta); }
+  .muestra img { display: block; width: 100%; }
+  .fila { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 14px; align-items: stretch; }
+  .apilado { display: grid; place-items: center; }
+  .iso { width: 100%; border-radius: 14px; }
+  .descargas { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: var(--t-1); color: var(--texto-2); }
+  @media (max-width: 860px) { .marca { grid-template-columns: 1fr; } }
+</style>

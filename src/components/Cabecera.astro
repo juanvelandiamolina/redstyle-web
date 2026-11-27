@@ -1,0 +1,114 @@
+---
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { SECCIONES } from '../lib/negocio';
+
+interface Props { ocultarLogo?: boolean }
+const { ocultarLogo = false } = Astro.props;
+const ruta = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const activa = (href: string) => ruta === href;
+---
+<header class="cabecera">
+  <a class:list={['marca', { oculta: ocultarLogo }]} href="/" aria-label="Red Style, inicio" transition:name="logo">
+    <Logo variante="horizontal" />
+  </a>
+  <nav class="menu" aria-label="Secciones">
+    {SECCIONES.filter((s) => s.href !== '/reservar').map((s) => (
+      <a href={s.href} aria-current={activa(s.href) ? 'page' : undefined}>{s.texto}</a>
+    ))}
+    <a class="boton boton-rojo reservar" href="/reservar" aria-current={activa('/reservar') ? 'page' : undefined}>Reservar cita</a>
+  </nav>
+</header>
+
+<nav class="tabbar" aria-label="Secciones">
+  {SECCIONES.map((s) => (
+    <a href={s.href} class:list={{ central: s.href === '/reservar' }} aria-current={activa(s.href) ? 'page' : undefined}>
+      <span class="burbuja"><Icono nombre={s.icono} /></span>
+      <span class="nombre">{s.texto}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 0 clamp(16px, 4vw, 56px);
+    width: min(1320px, 100%);
+    margin-inline: auto;
+  }
+  .marca { display: block; width: clamp(150px, 15vw, 210px); line-height: 0; }
+  .marca.oculta { visibility: hidden; }
+
+  .menu { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
+  .menu a:not(.boton) {
+    position: relative;
+    font-weight: 500;
+    font-size: var(--t0);
+    text-decoration: none;
+    color: var(--texto);
+    padding: 10px 0;
+  }
+  /* la página activa lleva un corte: una línea en diagonal, como un paso de navaja */
+  .menu a:not(.boton)::after {
+    content: '';
+    position: absolute;
+    left: -4px; right: -4px; bottom: 4px;
+    height: 3px;
+    background: var(--acento);
+    transform: scaleX(0) skewX(-30deg);
+    transform-origin: left;
+    transition: transform .25s var(--facil);
+  }
+  .menu a:not(.boton):hover::after { transform: scaleX(.35) skewX(-30deg); }
+  .menu a[aria-current='page']::after { transform: scaleX(1) skewX(-30deg); }
+  .reservar { min-height: 44px; }
+  .reservar[aria-current='page'] { visibility: hidden; }
+
+  .tabbar { display: none; }
+
+  @media (max-width: 760px) {
+    .menu { display: none; }
+    .cabecera { justify-content: center; }
+    .marca { width: 150px; }
+
+    .tabbar {
+      grid-row: 3;
+      /* encima del contenido: el botón de Reservar sobresale hacia arriba y, sin esto, el texto que pasa por
+         debajo se pintaba sobre él (se veía transparente) */
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      padding: 0 6px env(safe-area-inset-bottom);
+      background: var(--fondo);
+      border-top: 1px solid var(--linea);
+    }
+    .tabbar a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 0 10px;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--texto-2);
+    }
+    .tabbar a[aria-current='page'] { color: var(--texto); font-weight: 700; }
+    .tabbar .burbuja { display: grid; place-items: center; width: 36px; height: 30px; border-radius: 999px; }
+    .tabbar a[aria-current='page'] .burbuja { background: var(--linea); }
+    .tabbar .central .burbuja {
+      width: 54px; height: 54px;
+      margin-top: -22px;
+      background: var(--rojo);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--fondo);
+    }
+    :global([data-sala='rojo']) .tabbar .central .burbuja { background: var(--tinta); }
+    .tabbar .central[aria-current='page'] .burbuja { background: var(--rojo-hondo); }
+  }
+</style>

@@ -1,0 +1,217 @@
+---
+// Política de Tratamiento de la Información (Ley 1581 de 2012; Decreto 1377 de 2013, compilado en el Decreto 1074 de 2015).
+import Legal from '../layouts/Legal.astro';
+import TablaLegal from '../components/TablaLegal.astro';
+import { RESPONSABLE, MARCA, gmail } from '../lib/negocio';
+import { LEGAL, DATOS, ENCARGADOS, RESPONSABLE_TEXTO, fechaLarga } from '../lib/legal';
+
+const indice = [
+  { id: 'responsable', titulo: 'Responsable' },
+  { id: 'alcance', titulo: 'A quién aplica' },
+  { id: 'definiciones', titulo: 'Definiciones' },
+  { id: 'principios', titulo: 'Principios' },
+  { id: 'datos', titulo: 'Datos, finalidades y conservación' },
+  { id: 'sensibles', titulo: 'Fotos, datos sensibles y menores' },
+  { id: 'autorizacion', titulo: 'Autorización' },
+  { id: 'promociones', titulo: 'Promociones' },
+  { id: 'proveedores', titulo: 'Proveedores y envío al exterior' },
+  { id: 'derechos', titulo: 'Tus derechos' },
+  { id: 'ejercer', titulo: 'Cómo ejercerlos' },
+  { id: 'seguridad', titulo: 'Seguridad' },
+  { id: 'vigencia', titulo: 'Vigencia y cambios' },
+];
+const enlaceCorreo = gmail(RESPONSABLE.correo);
+---
+<Legal
+  titulo="Tratamiento de datos personales"
+  descripcion="Política de tratamiento de datos personales de Red Style, según la Ley 1581 de 2012."
+  indice={indice}
+>
+  <p>
+    Esta política explica cómo Red Style recoge, usa, guarda y borra datos personales, y cómo puedes ejercer tus
+    derechos sobre ellos. Cumple la Ley 1581 de 2012 y el Decreto 1377 de 2013, compilado en el Decreto 1074 de 2015.
+  </p>
+
+  <h2 id="responsable">1. Responsable</h2>
+  <p>
+    El responsable del tratamiento es {RESPONSABLE_TEXTO}. Dirección: {RESPONSABLE.direccion}. Correo: <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>.
+    Teléfono y WhatsApp: {RESPONSABLE.telefono}.
+  </p>
+  <p>El propio responsable atiende las consultas y reclamos sobre datos personales, por los canales anteriores.</p>
+
+  <h2 id="alcance">2. A quién aplica</h2>
+  <ul>
+    <li><strong>Clientes:</strong> quienes reservan citas en la barbería, en el estudio de Santiago o a domicilio. No tienen cuenta: reservan con su nombre, su correo y su celular.</li>
+    <li><strong>Clientes fotografiados:</strong> quienes autorizan que se publiquen fotos de su corte.</li>
+    <li><strong>Quienes dejan una opinión</strong> en la web y autorizan que se publique.</li>
+    <li><strong>Quienes escriben a Red Style</strong> por WhatsApp, correo o Instagram.</li>
+    <li><strong>Visitantes</strong> que navegan por la web sin cuenta.</li>
+  </ul>
+
+  <h2 id="definiciones">3. Definiciones</h2>
+  <ul>
+    <li><strong>Titular:</strong> la persona a la que se refieren los datos.</li>
+    <li><strong>Dato personal:</strong> cualquier información que identifica o permite identificar a una persona.</li>
+    <li><strong>Dato sensible:</strong> el que afecta la intimidad o puede dar lugar a discriminación, como los datos biométricos (por ejemplo, una foto del rostro).</li>
+    <li><strong>Tratamiento:</strong> cualquier operación con datos: recogerlos, guardarlos, usarlos, publicarlos o borrarlos.</li>
+    <li><strong>Responsable:</strong> quien decide sobre el tratamiento. Aquí, el indicado en el numeral 1.</li>
+    <li><strong>Encargado:</strong> quien trata datos por cuenta del responsable, como un proveedor de alojamiento.</li>
+    <li><strong>Autorización:</strong> el consentimiento previo, expreso e informado del titular.</li>
+    <li><strong>Transmisión:</strong> el envío de datos a un encargado, en Colombia o en el exterior, para que los trate por cuenta del responsable.</li>
+  </ul>
+
+  <h2 id="principios">4. Principios</h2>
+  <p>
+    Red Style trata los datos con legalidad, finalidad, libertad, veracidad, transparencia, acceso y circulación
+    restringida, seguridad y confidencialidad. En la práctica: pide solo lo necesario para la cita, lo usa solo para
+    lo que dijo, no lo vende ni lo cede, y lo borra cuando deja de hacer falta.
+  </p>
+
+  <h2 id="datos">5. Datos, finalidades y conservación</h2>
+  <p>Estos son todos los datos que se tratan, para qué y durante cuánto tiempo se conservan:</p>
+  <TablaLegal
+    descripcion="Datos que trata Red Style, finalidad y tiempo de conservación"
+    columnas={[
+      { clave: 'quien', titulo: 'De quién' },
+      { clave: 'datos', titulo: 'Qué datos' },
+      { clave: 'para', titulo: 'Para qué' },
+      { clave: 'cuanto', titulo: 'Cuánto tiempo' },
+    ]}
+    filas={DATOS as unknown as Record<string, string>[]}
+  />
+  <p>
+    Si se emite una factura por un servicio, sus datos se conservan el tiempo que exija la ley contable y tributaria,
+    aunque se hayan borrado los demás datos. Red Style no vende, alquila ni cede datos personales, y no los usa para
+    publicidad de terceros.
+  </p>
+
+  <h2 id="sensibles">6. Fotos, datos sensibles y menores</h2>
+  <p>
+    Una foto en la que se ve el rostro puede considerarse un dato sensible. Por eso las fotos de clientes solo se
+    publican con autorización expresa, que Santiago pide antes por escrito (por ejemplo, por WhatsApp) y guarda como
+    constancia. Nadie está obligado a darla y no condiciona ningún servicio. Se puede retirar en cualquier momento, y la
+    foto se quita de la web y del Instagram de Red Style en un máximo de {LEGAL.diasRetiroFoto} días hábiles.
+  </p>
+  <p>
+    Las opiniones se dejan en la página de opiniones con nombre, correo, servicio y texto, y la autorización para
+    publicarlas. Santiago las lee antes: solo sale en la web el nombre con el que la persona firmó (puede ser solo el
+    de pila), el servicio y el texto; el correo nunca. Se retiran cuando la persona lo pida, en el mismo plazo. Las que
+    no se publican se borran a los {LEGAL.diasOpinionRechazada} días de rechazarlas, o a los
+    {LEGAL.mesesOpinionPendiente} meses si nadie las revisó.
+  </p>
+  <p>
+    Para reservar hay que ser mayor de {LEGAL.edadMinima} años. Las citas de niños las reserva su madre, padre o
+    acudiente con sus propios datos, y el menor asiste acompañado. Nunca se publican fotos de menores.
+  </p>
+
+  <h2 id="autorizacion">7. Autorización</h2>
+  <ul>
+    <li>
+      <strong>Clientes:</strong> cada vez que reservan marcan las autorizaciones que se describen en los
+      <a href="/terminos#aceptaciones">Términos y condiciones</a>, una por una o con el botón «Aceptar todo». El permiso
+      para promociones es aparte y opcional: viene desmarcado, y si «Aceptar todo» lo marca se puede desmarcar antes de
+      confirmar. Cada aceptación queda guardada con fecha, hora, versión del documento e IP.
+    </li>
+    <li>
+      <strong>Quienes dejan una opinión:</strong> antes de enviarla marcan dos autorizaciones, publicarla y tratar sus
+      datos. Queda guardada con la opinión la fecha, la versión del documento y la IP.
+    </li>
+    <li>
+      <strong>Quienes escriben:</strong> al enviar un mensaje autorizan que se use para responderles. Es una conducta que
+      no deja duda sobre su voluntad, y la ley la reconoce como forma de autorización.
+    </li>
+    <li>
+      <strong>Visitantes:</strong> los datos técnicos se usan solo en la medida necesaria para entregar la página y
+      protegerla. La medición de visitas se activa solo si el visitante la permite en el aviso de cookies.
+    </li>
+  </ul>
+
+  <h2 id="promociones">8. Promociones</h2>
+  <p>
+    Si lo autorizas, te escribiremos por WhatsApp o correo con promociones, horarios nuevos y novedades de
+    {MARCA.nombre}. Para dejar de recibirlos basta con responder
+    «no más» o escribir a <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>; el permiso se retira desde ese momento.
+  </p>
+
+  <h2 id="proveedores">9. Proveedores y envío de datos al exterior</h2>
+  <p>
+    Para funcionar, Red Style usa los proveedores siguientes. Actúan como encargados: tratan los datos solo para
+    prestar su servicio y con medidas de seguridad propias. Todos tienen sus servidores fuera de Colombia, así que
+    reservar implica una transmisión internacional de datos, que el cliente autoriza de forma expresa al reservar.
+  </p>
+  <TablaLegal
+    descripcion="Proveedores que tratan datos por cuenta de Red Style"
+    columnas={[
+      { clave: 'nombre', titulo: 'Proveedor' },
+      { clave: 'pais', titulo: 'Dónde' },
+      { clave: 'funcion', titulo: 'Qué hace' },
+      { clave: 'privacidad', titulo: 'Privacidad' },
+    ]}
+    filas={ENCARGADOS as unknown as Record<string, string>[]}
+    enlace="privacidad"
+  />
+  <p>Si cambia algún proveedor, esta tabla se actualizará antes del cambio.</p>
+
+  <h2 id="derechos">10. Tus derechos</h2>
+  <p>Como titular de tus datos tienes derecho a:</p>
+  <ul>
+    <li>Conocer, actualizar y rectificar tus datos.</li>
+    <li>Pedir prueba de la autorización que diste.</li>
+    <li>Saber, si lo pides, qué uso se ha dado a tus datos.</li>
+    <li>Revocar la autorización o pedir que se borren tus datos, salvo cuando la ley o un contrato obliguen a conservarlos.</li>
+    <li>Acceder gratis a tus datos.</li>
+    <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC).</li>
+  </ul>
+
+  <h2 id="ejercer">11. Cómo ejercer tus derechos</h2>
+  <p>
+    Escribe a <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a> o por WhatsApp al {RESPONSABLE.telefono} con tu nombre, lo que pides y un medio para
+    responderte. Escribe desde el correo o el celular con el que reservaste: así podemos confirmar que eres tú.
+    Pueden presentar la solicitud el titular, sus causahabientes, su representante o apoderado, o quien actúe a su
+    favor por estipulación de otro.
+  </p>
+  <h3>Consultas</h3>
+  <p>
+    Para saber qué datos tuyos tenemos o cómo los usamos. Se responden en un máximo de 10 días hábiles. Si no es
+    posible en ese plazo, te diremos por qué y responderemos en los 5 días hábiles siguientes.
+  </p>
+  <h3>Reclamos</h3>
+  <p>
+    Para corregir, actualizar o borrar datos, o si crees que se incumplió la ley. Incluye tu identificación, la
+    descripción de los hechos, tu dirección y los documentos que quieras aportar.
+  </p>
+  <ul>
+    <li>Si falta información, te la pediremos dentro de los 5 días hábiles siguientes. Si pasan 2 meses sin respuesta, se entiende que desististe.</li>
+    <li>En un máximo de 2 días hábiles marcaremos tus datos con la leyenda «reclamo en trámite» hasta resolverlo.</li>
+    <li>Se responde en un máximo de 15 días hábiles. Si no es posible, te diremos por qué y responderemos en los 8 días hábiles siguientes.</li>
+  </ul>
+  <h3>Queja ante la SIC</h3>
+  <p>
+    Si no quedas conforme con la respuesta, puedes acudir a la Superintendencia de Industria y Comercio. La ley pide
+    haber presentado antes la consulta o el reclamo a Red Style.
+  </p>
+
+  <h2 id="seguridad">12. Seguridad</h2>
+  <ul>
+    <li>Todas las conexiones con la web van cifradas (HTTPS).</li>
+    <li>Los clientes no tienen cuenta ni contraseña.</li>
+    <li>La base de datos tiene reglas que impiden que alguien distinto del responsable vea las citas.</li>
+    <li>Solo el responsable tiene acceso al panel de administración.</li>
+    <li>Las copias de seguridad se guardan en un repositorio privado y se borran solas a los {LEGAL.diasBorrado} días.</li>
+    <li>Se pide el mínimo de datos necesario.</li>
+  </ul>
+  <p>
+    Ningún sistema es infalible. Si ocurre un incidente que afecte tus datos, te avisaremos y lo informaremos a la SIC
+    como exige la ley.
+  </p>
+
+  <h2 id="vigencia">13. Vigencia y cambios</h2>
+  <p>
+    Esta política rige desde el {fechaLarga(LEGAL.vigenteDesde)}. Las bases de datos estarán vigentes mientras
+    Red Style funcione y, después, solo durante los plazos de conservación del numeral 5.
+  </p>
+  <p>
+    Si la cambiamos de forma importante, lo avisaremos en la web con al menos {LEGAL.diasAviso} días de anticipación
+    y, si el cambio afecta a lo que autorizaste, te pediremos una nueva autorización en tu próxima reserva.
+  </p>
+</Legal>

@@ -1,0 +1,155 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { RESPONSABLE, MARCA, LUGARES, REGLAS, pesos, gmail } from '../lib/negocio';
+import { LEGAL, ACEPTACIONES, AVISO_PRIVACIDAD, RESPONSABLE_TEXTO, REGLAS_TEXTO } from '../lib/legal';
+
+const domicilio = LUGARES.find((l) => l.id === 'domicilio');
+const indice = [
+  { id: 'quien', titulo: 'Quién presta el servicio' },
+  { id: 'reservar', titulo: 'Cómo se reserva' },
+  { id: 'precios', titulo: 'Precios y pago' },
+  { id: 'puntualidad', titulo: 'Puntualidad' },
+  { id: 'cancelar', titulo: 'Cancelar o cambiar una cita' },
+  { id: 'lugares', titulo: 'Barbería, estudio y domicilio' },
+  { id: 'menores', titulo: 'Menores de edad' },
+  { id: 'salud', titulo: 'Salud e higiene' },
+  { id: 'fotos', titulo: 'Fotos' },
+  { id: 'satisfaccion', titulo: 'Si algo no quedó bien' },
+  { id: 'cuenta', titulo: 'Sin cuenta' },
+  { id: 'cambios', titulo: 'Cambios' },
+  { id: 'ley', titulo: 'Ley aplicable' },
+  { id: 'aceptaciones', titulo: 'Lo que aceptas al reservar' },
+];
+const enlaceCorreo = gmail(RESPONSABLE.correo);
+---
+<Legal titulo="Términos y condiciones" descripcion="Las reglas de las citas con Red Style." indice={indice}>
+  <p>
+    Estos términos regulan las reservas que haces en la web de {MARCA.nombre} y las citas que resultan de ellas. Los
+    aceptas de forma expresa la primera vez que reservas. La aceptación por medios electrónicos es válida según la
+    Ley 527 de 1999, y nada de lo que dicen limita tus derechos como consumidor (Ley 1480 de 2011).
+  </p>
+
+  <h2 id="quien">1. Quién presta el servicio</h2>
+  <p>
+    {RESPONSABLE_TEXTO}. Dirección: {RESPONSABLE.direccion}. Correo: <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>. Teléfono y WhatsApp:{' '}
+    {RESPONSABLE.telefono}.
+  </p>
+
+  <h2 id="reservar">2. Cómo se reserva</h2>
+  <ul>
+    <li>Eliges lugar, servicio, día y hora, y escribes tu nombre, tu correo y tu celular; no necesitas cuenta. Tu cita queda reservada cuando ves la pantalla «Cita reservada».</li>
+    <li>Da datos verdaderos, sobre todo tu celular: por ahí te avisamos si algo cambia.</li>
+    <li>Reservar no cuesta nada y no se paga por adelantado.</li>
+    <li>Si por una razón de fuerza mayor Santiago no puede atenderte, te escribirá por WhatsApp lo antes posible para cambiar la cita.</li>
+  </ul>
+
+  <h2 id="precios">3. Precios y pago</h2>
+  <ul>
+    <li>Los precios están en pesos colombianos y son los que muestra la web en el momento de reservar.</li>
+    <li>Dependen del lugar: en la barbería son unos y en el estudio o a domicilio, otros. La web muestra los del lugar que elijas, y algunos servicios solo se hacen en ciertos lugares.</li>
+    {domicilio && <li>A domicilio se suma un recargo de {pesos(domicilio.recargo)} por el desplazamiento, que se muestra antes de confirmar.</li>}
+    <li>Cuando un precio dice «desde» es un precio base: el final depende, por ejemplo, del largo del cabello, y Santiago te lo confirma antes de empezar.</li>
+    <li>Pagas al terminar el servicio, en {REGLAS.pago}.</li>
+    <li>Si pides algo distinto en el momento, Santiago te dirá el precio antes de hacerlo.</li>
+  </ul>
+
+  <h2 id="puntualidad">4. Puntualidad</h2>
+  <ul>
+    <li>
+      <strong>En la barbería y en el estudio</strong> te esperamos hasta {REGLAS_TEXTO.tolerancia} después de la hora.
+      Si llegas más tarde, el servicio puede hacerse más corto para no retrasar al siguiente cliente, o cambiarse de
+      hora si así lo prefieres.
+    </li>
+    {domicilio && (
+      <li>
+        <strong>A domicilio</strong> la tolerancia es de {REGLAS_TEXTO.ventana} antes o después de la hora reservada,
+        por el desplazamiento: Santiago puede llegar dentro de ese margen y te espera ese mismo tiempo.
+      </li>
+    )}
+  </ul>
+
+  <h2 id="cancelar">5. Cancelar o cambiar una cita</h2>
+  <ul>
+    <li>Puedes cancelar o cambiar tu cita sin costo hasta {REGLAS_TEXTO.cancelacion} antes, escribiendo por WhatsApp.</li>
+    <li>Si no llegas dos veces sin avisar, Santiago puede pedirte que confirmes por WhatsApp tus siguientes citas antes de guardarlas.</li>
+  </ul>
+
+  <h2 id="lugares">6. Barbería, estudio y domicilio</h2>
+  <ul>
+    <li><strong>En la barbería:</strong> te atiende en el local donde trabaja, en la dirección que ves al reservar.</li>
+    <li><strong>En su estudio:</strong> el estudio propio de Santiago. La dirección exacta te llega al confirmar la cita.</li>
+    {domicilio && <li><strong>A domicilio:</strong> solo en las zonas que muestra la web ({domicilio.zonas}). Necesita un espacio con buena luz, una silla y un tomacorriente cerca. La dirección que des solo la ve Santiago.</li>}
+  </ul>
+
+  <h2 id="menores">7. Menores de edad</h2>
+  <p>
+    Las citas de niños las reserva su madre, padre o acudiente con sus propios datos, y el niño debe ir acompañado de
+    un adulto responsable durante todo el servicio.
+  </p>
+
+  <h2 id="salud">8. Salud e higiene</h2>
+  <ul>
+    <li>Cada cliente tiene cuchilla nueva, y las herramientas se limpian y desinfectan entre un servicio y otro.</li>
+    <li>Cuéntanos en la nota de la reserva si tienes alergias, sensibilidad en la piel o alguna afección en el cuero cabelludo.</li>
+    <li>Santiago puede no hacer un servicio, o cambiarlo, si ve un riesgo para tu salud o la de otros clientes.</li>
+  </ul>
+
+  <h2 id="fotos">9. Fotos</h2>
+  <p>
+    Santiago puede proponerte una foto de tu corte para mostrar su trabajo. Solo se publica si lo autorizas de forma
+    expresa, y puedes pedir que la quiten cuando quieras. Decir que no, no cambia en nada tu servicio.
+  </p>
+
+  <h2 id="satisfaccion">10. Si algo no quedó bien</h2>
+  <p>
+    Si el resultado no es lo que acordaron, escríbele a Santiago por WhatsApp en los días siguientes para buscar una
+    solución. También puedes presentar una petición, queja o reclamo en <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>; se responde en un máximo de 15 días
+    hábiles.
+  </p>
+
+  <h2 id="cuenta">11. Sin cuenta</h2>
+  <p>
+    Para reservar no hace falta cuenta ni contraseña. Para cambiar o cancelar una cita, o para que borremos tus datos,
+    escríbele a Santiago por WhatsApp o a <a href={enlaceCorreo} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>
+    desde el celular o el correo con el que reservaste. Tus datos se tratan según la
+    <a href="/tratamiento-de-datos">Política de tratamiento de datos</a>.
+  </p>
+
+  <h2 id="cambios">12. Cambios</h2>
+  <p>
+    Si cambiamos estos términos de forma importante, lo avisaremos en la web con al menos {LEGAL.diasAviso} días de
+    anticipación; como en cada reserva aceptas los vigentes, tu próxima reserva ya va con los nuevos. Las citas ya reservadas siguen con los
+    términos que aceptaste.
+  </p>
+
+  <h2 id="ley">13. Ley aplicable</h2>
+  <p>
+    Estos términos se rigen por las leyes de Colombia. Cualquier diferencia se intentará resolver primero hablando.
+    Si no es posible, puedes acudir a la Superintendencia de Industria y Comercio o a los jueces de Colombia.
+  </p>
+
+  <h2 id="aceptaciones">14. Lo que aceptas al reservar</h2>
+  <p>
+    Esto es lo que aceptas cada vez que reservas. En la reserva cada casilla se ve en corto, con el texto completo
+    plegado debajo y un botón «Aceptar todo». Las obligatorias son necesarias para confirmar; la de promociones es
+    opcional, viene sin marcar y se puede desmarcar aunque uses «Aceptar todo». Cada una se guarda con su fecha, hora y
+    la versión de estos documentos.
+  </p>
+  <ul class="casillas">
+    {ACEPTACIONES.map((a) => (
+      <li>
+        <span class="caja" aria-hidden="true"></span>
+        <span>{a.texto}<span class="tipo">{a.obligatoria ? 'Obligatoria' : 'Opcional'}</span></span>
+      </li>
+    ))}
+  </ul>
+  <p class="aviso">{AVISO_PRIVACIDAD}</p>
+</Legal>
+
+<style>
+  .casillas { list-style: none; padding: 20px 22px !important; border-radius: 16px; background: var(--hoja); gap: 14px !important; }
+  .casillas li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; font-size: 1rem; line-height: 1.5; }
+  .caja { width: 20px; height: 20px; margin-top: 3px; border: 2px solid var(--texto-2); border-radius: 6px; }
+  .tipo { display: block; margin-top: 2px; font-family: var(--f-ancha); font-size: 11px; font-weight: 700; color: var(--texto-2); }
+  .aviso { font-size: .9375rem; color: var(--texto-2); }
+</style>

@@ -1,0 +1,59 @@
+---
+// Política de privacidad: la versión clara y corta. Lo formal (derechos, plazos, procedimiento) está en /tratamiento-de-datos.
+import Legal from '../layouts/Legal.astro';
+import TablaLegal from '../components/TablaLegal.astro';
+import { RESPONSABLE, gmail } from '../lib/negocio';
+import { LEGAL, DATOS, ENCARGADOS } from '../lib/legal';
+---
+<Legal titulo="Política de privacidad" descripcion="Qué datos guarda Red Style, para qué, cuánto tiempo y con quién.">
+  <section class="resumen" aria-labelledby="t-resumen">
+    <h2 id="t-resumen">En pocas palabras</h2>
+    <ul>
+      <li>Si solo visitas la web, no te pedimos nada y no usamos cookies para seguirte.</li>
+      <li>Para reservar no necesitas cuenta: nos das tu nombre, tu correo y tu celular. Con eso agendamos tu cita y te escribimos si algo cambia.</li>
+      <li>Las promociones solo te llegan si marcas la casilla, que viene sin marcar. Puedes retirarla cuando quieras.</li>
+      <li>Nunca publicamos una foto tuya sin tu permiso expreso.</li>
+      <li>No vendemos ni cedemos tus datos a nadie.</li>
+      <li>Puedes pedir ver, corregir o borrar tus datos en <a href={gmail(RESPONSABLE.correo)} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>.</li>
+    </ul>
+  </section>
+
+  <h2 id="que-guardamos">Qué guardamos y durante cuánto tiempo</h2>
+  <TablaLegal
+    descripcion="Datos que guarda Red Style, para qué y cuánto tiempo"
+    columnas={[
+      { clave: 'quien', titulo: 'De quién' },
+      { clave: 'datos', titulo: 'Qué datos' },
+      { clave: 'para', titulo: 'Para qué' },
+      { clave: 'cuanto', titulo: 'Cuánto tiempo' },
+    ]}
+    filas={DATOS as unknown as Record<string, string>[]}
+  />
+
+  <h2 id="estudio">La dirección del estudio y la de tu casa</h2>
+  <p>
+    La dirección exacta del estudio de Santiago te llega cuando confirmas la cita. Si pides el servicio a domicilio, tu
+    dirección solo la ve Santiago y se borra {LEGAL.diasDireccion} días después de la cita.
+  </p>
+
+  <h2 id="con-quien">Con quién compartimos datos</h2>
+  <p>Solo con los proveedores que hacen funcionar la web y la agenda. Tratan los datos por nuestra cuenta, y sus servidores están fuera de Colombia:</p>
+  <TablaLegal
+    descripcion="Proveedores de Red Style"
+    columnas={[
+      { clave: 'nombre', titulo: 'Proveedor' },
+      { clave: 'pais', titulo: 'Dónde' },
+      { clave: 'funcion', titulo: 'Qué hace' },
+      { clave: 'privacidad', titulo: 'Privacidad' },
+    ]}
+    filas={ENCARGADOS as unknown as Record<string, string>[]}
+    enlace="privacidad"
+  />
+  <p>Solo daríamos datos a una autoridad si una orden válida nos obliga.</p>
+
+  <h2 id="derechos">Tus derechos</h2>
+  <p>
+    Puedes conocer, actualizar, corregir y borrar tus datos, retirar tu autorización y pedir prueba de que la diste.
+    El procedimiento y los plazos están en la <a href="/tratamiento-de-datos">Política de tratamiento de datos</a>.
+  </p>
+</Legal>

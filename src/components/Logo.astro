@@ -1,0 +1,120 @@
+---
+// Logo de Red Style dibujado en línea. Las letras toman sus colores de variables CSS
+// (--logo-red y --logo-style) y la Y es una navaja barbera: cacha (--cacha-1/2), hoja y espiga
+// de acero (--acero-*). Con `brillo`, un destello recorre la hoja al cargar y al pasar el ratón.
+import datos from '../marca/logo.json';
+
+interface Props {
+  variante?: 'horizontal' | 'apilado' | 'y';
+  brillo?: boolean;
+  class?: string;
+}
+const { variante = 'horizontal', brillo = false, class: clase } = Astro.props;
+const id = 'rs' + Math.random().toString(36).slice(2, 8);
+const { y, cap } = datos;
+const h = datos.horizontal;
+const a = datos.apilado;
+
+const viewBox =
+  variante === 'horizontal' ? `0 0 ${h.ancho} ${h.alto}` :
+  variante === 'apilado' ? `0 0 ${a.ancho} ${a.alto}` :
+  `100 -14 760 778`;
+const yApilado = Math.round(cap * a.escalaRed + a.separacion);
+const xY = (piezas: { tipo: string; x?: number }[]) => piezas.find((p) => p.tipo === 'y')?.x ?? 0;
+---
+<svg
+  class:list={['logo', `logo-${variante}`, { 'con-brillo': brillo }, clase]}
+  viewBox={viewBox}
+  role="img"
+  aria-label="Red Style"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient id={`${id}-c`} x1="0" y1="0" x2="956" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--acero-c1,#E4E8EC)" /><stop offset=".42" style="stop-color:var(--acero-c2,#9DA5AD)" />
+      <stop offset=".5" style="stop-color:var(--acero-c3,#F4F6F8)" /><stop offset=".62" style="stop-color:var(--acero-c4,#B4BBC2)" />
+      <stop offset="1" style="stop-color:var(--acero-c5,#7E868E)" />
+    </linearGradient>
+    <linearGradient id={`${id}-f`} x1="956" y1="0" x2="607" y2="449" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--acero-i1,#FFFFFF)" /><stop offset="1" style="stop-color:var(--acero-i2,#C3CAD1)" />
+    </linearGradient>
+    <linearGradient id={`${id}-m`} x1="120" y1="0" x2="560" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--cacha-1,#F4EDE1)" /><stop offset="1" style="stop-color:var(--cacha-2,#C9B99F)" />
+    </linearGradient>
+    <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".5" stop-color="#fff" stop-opacity=".95" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <mask id={`${id}-k`} maskUnits="userSpaceOnUse" x="-60" y="-60" width="1080" height="870">
+      <rect x="-60" y="-60" width="1080" height="870" fill="#fff" />
+      <path d={y.cachaHueco} fill="#000" />
+    </mask>
+    <clipPath id={`${id}-clip`}><path d={y.acero} /><path d={y.filo} /></clipPath>
+    <g id={`${id}-y`}>
+      <g mask={`url(#${id}-k)`}>
+        <path fill={`url(#${id}-c)`} d={y.acero} />
+        <path fill={`url(#${id}-f)`} d={y.filo} />
+        <path d={y.vaciado} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" />
+      </g>
+      <path fill={`url(#${id}-m)`} d={y.cacha} />
+      <path d={y.brillo} fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="16" stroke-linecap="round" />
+      <circle cx={y.pivote.cx} cy={y.pivote.cy} r="40" fill={`url(#${id}-c)`} />
+      <circle cx={y.pivote.cx} cy={y.pivote.cy} r="16" style="fill:var(--acero-c5,#7E868E)" />
+      <circle cx={y.remache.cx} cy={y.remache.cy} r="20" fill={`url(#${id}-c)`} />
+    </g>
+  </defs>
+
+  {variante === 'y' && (
+    <g class="hoja">
+      <use href={`#${id}-y`} />
+      {brillo && <g mask={`url(#${id}-k)`}><g clip-path={`url(#${id}-clip)`}><rect class="destello" x="-260" y="-120" width="220" height="990" fill={`url(#${id}-g)`} /></g></g>}
+    </g>
+  )}
+
+  {variante === 'horizontal' && (
+    <g>
+      <g class="red">{h.red.map((p) => p.tipo === 'letra' && <path d={p.d} />)}</g>
+      <g class="style">
+        {h.style.map((p) => p.tipo === 'letra' && <path d={p.d} />)}
+        <g class="hoja" transform={`translate(${xY(h.style)} 0)`}>
+          <use href={`#${id}-y`} />
+          {brillo && <g mask={`url(#${id}-k)`}><g clip-path={`url(#${id}-clip)`}><rect class="destello" x="-260" y="-120" width="220" height="990" fill={`url(#${id}-g)`} /></g></g>}
+        </g>
+      </g>
+    </g>
+  )}
+
+  {variante === 'apilado' && (
+    <g>
+      <g class="red" transform={`scale(${a.escalaRed})`}>{a.red.map((p) => p.tipo === 'letra' && <path d={p.d} />)}</g>
+      <g class="style" transform={`translate(0 ${yApilado})`}>
+        {a.style.map((p) => p.tipo === 'letra' && <path d={p.d} />)}
+        <g class="hoja" transform={`translate(${xY(a.style)} 0)`}>
+          <use href={`#${id}-y`} />
+          {brillo && <g mask={`url(#${id}-k)`}><g clip-path={`url(#${id}-clip)`}><rect class="destello" x="-260" y="-120" width="220" height="990" fill={`url(#${id}-g)`} /></g></g>}
+        </g>
+      </g>
+    </g>
+  )}
+</svg>
+
+<style>
+  .logo { display: block; height: auto; overflow: visible; }
+  .red { fill: var(--logo-red, #D8182F); }
+  .style { fill: var(--logo-style, currentColor); }
+  .destello { transform: translateX(0) skewX(-16deg); opacity: 0; }
+  .con-brillo .destello { animation: destello 1.25s cubic-bezier(.45, .05, .25, 1) .55s 1 both; }
+  .con-brillo:hover .destello { animation: destello-2 1s cubic-bezier(.45, .05, .25, 1) 1 both; }
+  @keyframes destello {
+    0% { transform: translateX(0) skewX(-16deg); opacity: 1; }
+    100% { transform: translateX(1480px) skewX(-16deg); opacity: 1; }
+  }
+  @keyframes destello-2 {
+    0% { transform: translateX(0) skewX(-16deg); opacity: 1; }
+    100% { transform: translateX(1480px) skewX(-16deg); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .con-brillo .destello, .con-brillo:hover .destello { animation: none; }
+  }
+</style>

@@ -1,0 +1,97 @@
+{
+  "_nota": "Datos de EJEMPLO para el repositorio público: contacto, documento y direcciones son ficticios. Los servicios y precios son los de la web publicada. En modo ensayo los cambia el panel (/admin).",
+  "marca": {
+    "nombre": "Red Style",
+    "barbero": "Santiago Camargo",
+    "ciudad": "Bogotá",
+    "whatsapp": "570000000000",
+    "instagram": "",
+    "correo": "contacto@example.com"
+  },
+  "responsable": {
+    "nombre": "Santiago Camargo",
+    "tipoDocumento": "C.C.",
+    "documento": "0000000000",
+    "nit": "",
+    "direccion": "Bogotá D.C., Colombia",
+    "correo": "contacto@example.com",
+    "telefono": "+57 000 000 0000"
+  },
+  "servicios": [
+    { "id": "corte", "nombre": "Corte", "detalle": "", "minutos": 45, "precios": { "barberia": 40000, "estudio": 30000, "domicilio": 30000 }, "desde": false, "adicional": false },
+    { "id": "corte-y-ceja", "nombre": "Corte y Ceja", "detalle": "", "minutos": 50, "precios": { "barberia": 45000, "estudio": 35000, "domicilio": 35000 }, "desde": false, "adicional": false },
+    { "id": "corte-con-wax", "nombre": "Corte y Wax (Oreja y Nariz)", "detalle": "Corte más depilación con cera de nariz y orejas.", "minutos": 60, "precios": { "barberia": 60000, "estudio": 40000, "domicilio": 40000 }, "desde": false, "adicional": false },
+    { "id": "corte-con-barba", "nombre": "Corte y Barba", "detalle": "Corte más arreglo de barba.", "minutos": 75, "precios": { "barberia": 70000, "estudio": 55000, "domicilio": 55000 }, "desde": false, "adicional": false },
+    { "id": "corte-con-limpieza", "nombre": "Corte y Limpieza Facial", "detalle": "Corte más limpieza facial.", "minutos": 90, "precios": { "barberia": 90000, "estudio": 60000, "domicilio": 60000 }, "desde": false, "adicional": false },
+    { "id": "barba", "nombre": "Barba", "detalle": "Arreglo y perfilado de barba.", "minutos": 30, "precios": { "barberia": 40000, "estudio": 30000, "domicilio": 30000 }, "desde": false, "adicional": false },
+    { "id": "perfilado-cejas", "nombre": "Cejas", "detalle": "", "minutos": 15, "precios": { "barberia": 10000, "estudio": 8000, "domicilio": 8000 }, "desde": false, "adicional": false },
+    { "id": "asesoria", "nombre": "Asesoría personalizada", "detalle": "Para elegir el corte y el estilo que mejor te van.", "minutos": 30, "precios": { "barberia": 40000, "estudio": null, "domicilio": null }, "desde": false, "adicional": false },
+    { "id": "tratamiento-capilar", "nombre": "Tratamientos capilares", "detalle": "El precio varía según el largo del cabello.", "minutos": 60, "precios": { "barberia": 80000, "estudio": null, "domicilio": null }, "desde": true, "adicional": false }
+  ],
+  "lugares": [
+    {
+      "id": "barberia",
+      "activo": true,
+      "nombre": "En la barbería",
+      "corto": "Barbería",
+      "donde": "Carrera 00 #00-00",
+      "direccion": "Carrera 00 #00-00, Bogotá",
+      "mostrarDireccion": true,
+      "nota": "Donde Santiago trabaja los viernes y sábados.",
+      "recargo": 0,
+      "zonas": "",
+      "horario": { "5": [10, 19], "6": [10, 19] }
+    },
+    {
+      "id": "estudio",
+      "activo": true,
+      "nombre": "En su estudio",
+      "corto": "Estudio",
+      "donde": "Estudio Red Style, sur de Bogotá",
+      "direccion": "Calle 00 Sur #00-00, Bogotá",
+      "mostrarDireccion": false,
+      "nota": "El estudio propio de Santiago: con cita, sin filas y con calma.",
+      "recargo": 0,
+      "zonas": "",
+      "horario": { "0": [8, 20] }
+    },
+    {
+      "id": "domicilio",
+      "activo": true,
+      "nombre": "A domicilio",
+      "corto": "Domicilio",
+      "donde": "En tu casa, en Bogotá",
+      "direccion": "",
+      "mostrarDireccion": false,
+      "nota": "Santiago va a tu casa con todo el equipo.",
+      "recargo": 20000,
+      "zonas": "Bogotá",
+      "horario": { "1": [10, 19], "2": [10, 19], "3": [10, 19], "4": [10, 19] }
+    }
+  ],
+  "reglas": {
+    "horasCancelacion": 3,
+    "minutosTolerancia": 10,
+    "ventanaDomicilio": 30,
+    "horasMargen": 1,
+    "diasVisibles": 21,
+    "intervaloMinutos": 30,
+    "pago": "efectivo o transferencia"
+  },
+  "fotos": {
+    "barbero": "",
+    "clientes": []
+  },
+  "historia": {
+    "parrafos": [
+      "Empezó cortándoles el pelo a sus amigos del barrio, con una máquina prestada y un espejo pegado a la pared. Lo que empezó como favor se volvió oficio.",
+      "Red Style es su nombre de batalla: el rojo de las barberías de siempre y el estilo de ahora. Por eso igual te hace un afeitado clásico con navaja que un fade con diseño."
+    ],
+    "puntos": [
+      { "titulo": "Primero escucha.", "texto": "Antes de prender la máquina hablan de lo que quieres y de lo que te sirve." },
+      { "titulo": "Sin afán.", "texto": "Cada turno tiene su tiempo; no se encima un cliente con otro." },
+      { "titulo": "Hoja nueva.", "texto": "Cuchilla nueva para cada cliente y herramienta desinfectada." }
+    ]
+  },
+  "opiniones": []
+}

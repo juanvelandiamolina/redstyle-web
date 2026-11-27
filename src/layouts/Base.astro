@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Cabecera from '../components/Cabecera.astro';
+import AvisoCookies from '../components/AvisoCookies.astro';
+import { MODO } from '../lib/conexion';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  sala?: 'cuero' | 'talco' | 'rojo';
+  ocultarLogo?: boolean;
+}
+const {
+  titulo,
+  descripcion = 'Santiago Camargo, barbero. Reserva tu cita en la barbería, en su estudio o a domicilio.',
+  sala = 'cuero',
+  ocultarLogo = false,
+} = Astro.props;
+const colorTema = { cuero: '#3A0C12', talco: '#F6E4E1', rojo: '#D8182F' }[sala];
+---
+<!doctype html>
+<html lang="es-CO" data-sala={sala}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content={colorTema} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <ClientRouter />
+  </head>
+  <body>
+    <Cabecera ocultarLogo={ocultarLogo} />
+    <main transition:name="contenido">
+      <slot />
+    </main>
+    <AvisoCookies />
+    {MODO === 'ensayo' && <p class="maqueta">Maqueta con datos de ejemplo</p>}
+  </body>
+</html>
+
+<style>
+  .maqueta {
+    position: fixed;
+    right: 12px;
+    bottom: calc(var(--tabbar) + 12px);
+    z-index: 50;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff3b0;
+    color: #3d3200;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  }
+  @media (max-width: 760px) {
+    .maqueta { bottom: auto; right: auto; top: 8px; left: 8px; max-width: 92px; padding: 4px 8px; border-radius: 8px; font-size: 9px; line-height: 1.25; }
+  }
+</style>

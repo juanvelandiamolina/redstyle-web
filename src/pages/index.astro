@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { MARCA, LUGARES, pesos } from '../lib/negocio';
+---
+<Base titulo="Red Style | Santiago Camargo, barbero" sala="cuero" ocultarLogo>
+  <section class="sala inicio">
+    <h1 class="titular">
+      <span class="sr">Red Style</span>
+      <Logo variante="apilado" brillo class="logo-grande" />
+    </h1>
+
+    <div class="presentacion">
+      <p class="nombre serif">{MARCA.barbero}</p>
+      <p class="oficio">Barbero en {MARCA.ciudad}</p>
+      <p class="texto serif">
+        Cortes, fades y barba con calma y buen pulso. Te atiende en la barbería, en su estudio o va hasta tu casa.
+      </p>
+      <div class="acciones">
+        <a class="boton boton-rojo" href="/reservar">Reservar cita</a>
+        <a class="boton boton-linea" href="/servicios">Ver servicios</a>
+      </div>
+    </div>
+
+    <ul class="lugares" aria-label="Dónde te atiende">
+      {LUGARES.map((l, i) => (
+        <li>
+          <a class:list={['pegatina', { roja: l.recargo > 0 }]} style={`--giro:${[-4, 2.5, -1.5][i]}deg`} href={`/reservar?lugar=${l.id}`}>
+            {l.nombre}{l.recargo > 0 && <span class="extra">+{pesos(l.recargo)}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .inicio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'logo texto' 'lugares texto';
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(32px, 5vw, 80px);
+    row-gap: clamp(24px, 4vh, 40px);
+  }
+  .titular { grid-area: logo; align-self: end; }
+  .titular :global(.logo-grande) { width: 100%; max-height: 58vh; }
+
+  .presentacion { grid-area: texto; max-width: 30rem; }
+  .nombre {
+    font-size: clamp(2.2rem, 3.6vw, var(--t5));
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -.01em;
+  }
+  .oficio {
+    margin-top: 10px;
+    font-size: var(--t0);
+    font-weight: 500;
+    color: var(--texto-2);
+  }
+  .texto {
+    margin-top: 22px;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    max-width: 26em;
+  }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+  .lugares {
+    grid-area: lugares;
+    align-self: start;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 6px 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 26px;
+  }
+  .pegatina.roja { background: var(--rojo); color: #fff; }
+  .extra { font-weight: 500; opacity: .9; }
+
+  @media (max-width: 960px) {
+    .inicio {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      grid-template-areas: 'logo' 'texto' 'lugares';
+      align-content: center;
+      row-gap: 28px;
+    }
+    .titular :global(.logo-grande) { max-height: none; max-width: 560px; }
+  }
+  @media (max-width: 760px) {
+    .inicio { row-gap: 22px; align-content: start; padding-top: 22px; }
+    .texto { font-size: 1.0625rem; margin-top: 16px; }
+    .acciones { margin-top: 22px; }
+    .acciones .boton { flex: 1; }
+    .lugares { gap: 18px 16px; padding-left: 4px; }
+    .pegatina { font-size: 12px; }
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import Credito from '../components/Credito.astro';
+import { MARCA, LUGARES, RESPONSABLE, pesos, horarioAgrupado, enlaceWhatsapp, dondeVisible, gmail } from '../lib/negocio';
+import { RESPONSABLE_TEXTO } from '../lib/legal';
+---
+<Base titulo="Contacto | Red Style" sala="cuero">
+  <section class="sala contacto">
+    <header class="intro">
+      <h1 class="titulo serif">Dónde encontrarlo</h1>
+      <div class="redes">
+        <a class="boton boton-rojo" href={enlaceWhatsapp('Hola Santiago, quiero preguntarte algo.')} target="_blank" rel="noopener"><Icono nombre="whatsapp" /> WhatsApp</a>
+        {MARCA.instagram && <a class="boton boton-linea" href={`https://instagram.com/${MARCA.instagram}`} target="_blank" rel="noopener"><Icono nombre="instagram" /> @{MARCA.instagram}</a>}
+      </div>
+    </header>
+
+    <ul class="lugares">
+      {LUGARES.map((l) => (
+        <li class="lugar">
+          <h2 class="lugar-nombre">{l.nombre}</h2>
+          <p class="donde">{dondeVisible(l)}</p>
+          <p class="nota serif">{l.nota}</p>
+          {l.recargo > 0 && <p class="recargo">Recargo de {pesos(l.recargo)}</p>}
+          <dl class="horario">
+            {horarioAgrupado(l).map((h) => (
+              <div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>
+            ))}
+          </dl>
+          <a class="reservar" href={`/reservar?lugar=${l.id}`}>Reservar aquí</a>
+        </li>
+      ))}
+    </ul>
+
+    <footer class="empresa">
+      <p class="empresa-datos">
+        <strong>Responsable:</strong> {RESPONSABLE_TEXTO}. {RESPONSABLE.direccion}.{' '}
+        <a href={gmail(RESPONSABLE.correo)} target="_blank" rel="noopener noreferrer">{RESPONSABLE.correo}</a>, {RESPONSABLE.telefono}.
+      </p>
+      <nav class="empresa-legal" aria-label="Documentos legales">
+        <a href="/privacidad">Privacidad</a>
+        <a href="/tratamiento-de-datos">Tratamiento de datos</a>
+        <a href="/terminos">Términos y condiciones</a>
+        <a href="/cookies">Cookies</a>
+        <button type="button" data-abrir-cookies>Preferencias de cookies</button>
+      </nav>
+      <Credito />
+    </footer>
+  </section>
+</Base>
+
+<style>
+  .contacto { display: grid; grid-template-rows: auto auto auto; gap: clamp(20px, 3.5vh, 44px); align-content: center; }
+  .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .titulo {
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(2.6rem, 4.6vw, var(--t6));
+    line-height: .98;
+    letter-spacing: -.015em;
+  }
+  .redes { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .lugares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .lugar {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border-radius: 18px;
+    background: var(--hoja);
+  }
+  .lugar:nth-child(3) { background: var(--rojo); }
+  .lugar-nombre { font-size: var(--t2); font-weight: 800; letter-spacing: -.01em; }
+  .donde { margin-top: 6px; font-weight: 600; font-size: var(--t0); }
+  .nota { margin-top: 10px; font-style: italic; font-size: 1.0625rem; line-height: 1.45; color: var(--texto-2); }
+  .lugar:nth-child(3) .nota { color: var(--espuma); }
+  .recargo { margin-top: 10px; font-weight: 700; font-size: var(--t0); }
+  .horario { margin: 18px 0 20px; padding-top: 14px; border-top: 1px solid var(--linea); display: grid; gap: 6px; font-size: var(--t-1); }
+  .lugar:nth-child(3) .horario { border-color: rgba(255, 247, 245, .4); }
+  .horario div { display: flex; justify-content: space-between; gap: 12px; }
+  .horario dt::first-letter { text-transform: uppercase; }
+  .horario dd { margin: 0; font-weight: 600; white-space: nowrap; }
+  .reservar { margin-top: auto; font-weight: 700; font-size: var(--t0); text-underline-offset: 4px; }
+
+  .empresa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 11px; line-height: 1.6; color: var(--texto-2); }
+  .empresa-datos { max-width: 62ch; }
+  .empresa-datos strong { color: var(--texto); }
+  .empresa-legal { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+  .empresa a, .empresa button { color: var(--texto); text-underline-offset: 3px; }
+  .empresa button { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-size: 11px; }
+
+  @media (max-width: 960px) {
+    .contacto { align-content: start; }
+    .lugares { grid-template-columns: 1fr; }
+    .lugar { padding: 18px 20px; }
+  }
+</style>

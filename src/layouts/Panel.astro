@@ -1,0 +1,30 @@
+---
+// Plantilla del panel de administración. A propósito NO importa los datos del negocio:
+// el panel los lee por datos.ts, así guardar no recarga el panel a mitad de una edición.
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '../styles/global.css';
+
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<!doctype html>
+<html lang="es-CO" data-sala="talco">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{titulo}</title>
+    <meta name="theme-color" content="#F6E4E1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="panel-cuerpo">
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body.panel-cuerpo { grid-template-rows: auto minmax(0, 1fr); }
+  @media (max-width: 760px) { body.panel-cuerpo { grid-template-rows: auto minmax(0, 1fr); } }
+</style>

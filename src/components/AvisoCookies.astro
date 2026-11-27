@@ -1,0 +1,56 @@
+---
+// Aviso de cookies. Oculto por defecto: el script lo muestra solo si el visitante aún no ha elegido.
+// Los dos botones pesan lo mismo a propósito: rechazar debe ser tan fácil como aceptar.
+import { CONSENTIMIENTO } from '../lib/legal';
+// Token de Cloudflare Web Analytics: se pone cuando exista el sitio en Cloudflare.
+const TOKEN_ANALITICA = '';
+---
+<section
+  class="cookies"
+  data-cookies
+  hidden
+  aria-label="Aviso de cookies"
+  data-clave={CONSENTIMIENTO.clave}
+  data-version={CONSENTIMIENTO.version}
+  data-dias={CONSENTIMIENTO.diasValidez}
+  data-token={TOKEN_ANALITICA}
+  transition:persist
+>
+  <p class="texto">
+    Aquí solo usamos lo necesario para que la web y tu reserva funcionen. Si nos dejas, también contamos visitas de
+    forma anónima y sin cookies. <a href="/cookies">Más información</a>
+  </p>
+  <div class="acciones">
+    <button type="button" class="boton boton-linea" data-eleccion="esencial">Solo lo esencial</button>
+    <button type="button" class="boton boton-linea" data-eleccion="medicion">Permitir medición</button>
+  </div>
+</section>
+
+<script>
+  import { iniciaCookies } from '../scripts/cookies';
+  iniciaCookies();
+</script>
+
+<style>
+  .cookies {
+    --fondo: var(--espuma);
+    --texto: var(--tinta);
+    position: fixed;
+    left: 16px;
+    bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom));
+    z-index: 70;
+    width: min(420px, calc(100% - 32px));
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--espuma);
+    color: var(--tinta);
+    box-shadow: 0 0 0 4px #fff, 0 16px 40px rgba(0, 0, 0, .35);
+  }
+  .texto { font-family: var(--f-serif); font-size: 1.0625rem; line-height: 1.45; }
+  .texto a { color: var(--rojo-hondo); font-weight: 600; white-space: nowrap; }
+  .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .acciones .boton { padding-inline: 10px; font-size: 12px; min-height: 44px; }
+  @media (max-width: 760px) {
+    .cookies { left: 12px; width: calc(100% - 24px); bottom: calc(var(--tabbar) + 10px + env(safe-area-inset-bottom)); }
+  }
+</style>

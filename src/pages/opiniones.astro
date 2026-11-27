@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import Consentimiento from '../components/Consentimiento.astro';
+import { FOTOS_PUBLICAS, OPINIONES, MARCA, SERVICIOS } from '../lib/negocio';
+import { LEGAL, ACEPTACIONES_OPINION, AVISO_PRIVACIDAD_OPINION } from '../lib/legal';
+// Opiniones reales: los clientes las dejan aquí y solo salen las que Santiago publica desde el panel.
+// Caben cuatro, la más reciente primero. Sin ninguna, la página invita a dejar la primera.
+// Las fotos de clientes también salen solo si el admin marcó que están autorizadas.
+const fotos = FOTOS_PUBLICAS.slice(0, 4);
+const [destacada, ...resto] = OPINIONES;
+const otras = resto.slice(0, 3);
+const nombre = MARCA.barbero.split(' ')[0];
+const servicios = SERVICIOS.filter((s) => !s.adicional).map((s) => s.nombre);
+---
+<Base titulo="Opiniones | Red Style" sala="rojo">
+  <section class="sala opiniones">
+    <figure class="destacada">
+      {destacada ? (
+        <>
+          <blockquote class="serif">{destacada.texto}</blockquote>
+          <figcaption><strong>{destacada.autor || 'Cliente de Red Style'}</strong> {destacada.servicio && <span>{destacada.servicio}</span>}</figcaption>
+        </>
+      ) : (
+        <>
+          <blockquote class="serif">La primera opinión puede ser la tuya.</blockquote>
+          <figcaption><span>Después de tu cita, cuéntanos cómo te fue. {nombre} la lee y la publica aquí.</span></figcaption>
+        </>
+      )}
+      {fotos.length > 0 && (
+        <ul class="trabajos" aria-label="Trabajos de Santiago">
+          {fotos.map((f, i) => (
+            <li style={`--giro:${[-4, 3, -2, 4][i]}deg`}>
+              <img src={f.url} alt={f.pie || 'Corte hecho por Santiago'} loading="lazy" />
+              {f.pie && <span>{f.pie}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </figure>
+
+    <div class="lateral">
+      {otras.length > 0 && (
+        <ul class="tarjetas">
+          {otras.map((o, i) => (
+            <li style={`--giro:${[-2.5, 1.8, -1][i]}deg`}>
+              <blockquote class="serif">{o.texto}</blockquote>
+              <p><strong>{o.autor || 'Cliente de Red Style'}</strong> {o.servicio && <span>{o.servicio}</span>}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="dejar">
+        <p>¿Ya te cortaste con {nombre}?</p>
+        <div class="acciones">
+          <button type="button" class="boton boton-linea" data-abrir-opinion>Dejar mi opinión</button>
+          <a class="boton boton-rojo" href="/reservar">Reservar cita</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="opinar" data-opinar data-version={LEGAL.version} aria-labelledby="titulo-opinar">
+    <div class="caja">
+      <form class="form-opinion" data-form-opinion novalidate>
+        <div class="cabeza">
+          <h2 id="titulo-opinar" class="serif">Tu opinión</h2>
+          <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+        </div>
+        <p class="intro serif">{nombre} la lee antes de publicarla. Tu correo no se publica.</p>
+        <div class="campos">
+          <label class="campo">
+            <span>Tu nombre</span>
+            <input name="nombre" autocomplete="given-name" maxlength="60" placeholder="Como quieres que salga" required />
+          </label>
+          <label class="campo">
+            <span>Correo</span>
+            <input name="correo" type="email" inputmode="email" autocomplete="email" maxlength="120" required />
+          </label>
+          <label class="campo ancho">
+            <span>Servicio</span>
+            <select name="servicio">
+              <option value="">Elige uno</option>
+              {servicios.map((s) => <option value={s}>{s}</option>)}
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <label class="campo ancho">
+            <span>Tu opinión <small data-cuenta>0/600</small></span>
+            <textarea name="texto" rows="4" minlength="10" maxlength="600" required placeholder="¿Cómo te fue con el corte?"></textarea>
+          </label>
+          <label class="trampa" aria-hidden="true">Sitio web <input name="sitio" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <Consentimiento items={ACEPTACIONES_OPINION} aviso={AVISO_PRIVACIDAD_OPINION} titulo="Antes de enviar" />
+        <p class="error" role="alert" data-error></p>
+        <button type="submit" class="boton boton-rojo enviar" data-enviar>Enviar opinión</button>
+      </form>
+      <div class="gracias" data-gracias hidden tabindex="-1">
+        <p class="gracias-titulo">¡Gracias!</p>
+        <p class="serif" data-gracias-texto></p>
+        <button type="button" class="boton boton-linea" data-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { iniciaOpinion } from '../scripts/opinion';
+  document.addEventListener('astro:page-load', iniciaOpinion);
+</script>
+
+<style>
+  .opiniones {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+  .destacada { margin: 0; }
+  .destacada blockquote {
+    margin: 0;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.9rem, 3.6vw, 3.25rem);
+    line-height: 1.12;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .destacada blockquote::before { content: '“'; display: block; font-size: 2.6em; line-height: .6; margin-bottom: 4px; font-style: normal; }
+  .destacada figcaption { margin-top: 26px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: var(--t0); }
+  .destacada figcaption span { opacity: .85; }
+
+  .trabajos { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px; }
+  .trabajos li { width: clamp(110px, 12vw, 150px); padding: 8px 8px 10px; background: #fff; color: var(--tinta); border-radius: 6px; transform: rotate(var(--giro)); box-shadow: 0 8px 0 rgba(0, 0, 0, .14); }
+  .trabajos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+  .trabajos span { display: block; margin-top: 6px; font-size: 10px; font-weight: 600; line-height: 1.3; }
+  .tarjetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .tarjetas li {
+    background: var(--espuma);
+    color: var(--tinta);
+    padding: 18px 20px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 4px #fff, 0 8px 0 4px rgba(0, 0, 0, .14);
+    transform: rotate(var(--giro));
+  }
+  .tarjetas blockquote { margin: 0; font-style: italic; font-size: 1.0625rem; line-height: 1.45; }
+  .tarjetas p { margin-top: 10px; font-size: var(--t-1); display: flex; gap: 8px; flex-wrap: wrap; }
+  .tarjetas p span { color: #6E3B41; }
+
+  .dejar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 30px; flex-wrap: wrap; font-weight: 600; }
+  .lateral > .dejar:first-child { margin-top: 0; flex-direction: column; align-items: flex-start; }
+  .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- ventana para dejar la opinión: clara, sobre el rojo ---------- */
+  .opinar {
+    --fondo: var(--espuma);
+    --hoja: var(--talco);
+    --texto: var(--tinta);
+    --texto-2: #6E3B41;
+    --linea: rgba(34, 9, 13, .16);
+    --acento: #C4142A;
+    width: min(560px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: var(--espuma);
+    color: var(--tinta);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  }
+  .opinar::backdrop { background: rgba(34, 9, 13, .55); }
+  .caja { padding: 22px clamp(18px, 4vw, 28px) 24px; }
+  .form-opinion { display: grid; gap: 14px; }
+  .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cabeza h2 { font-style: italic; font-weight: 500; font-size: var(--t4); line-height: 1; }
+  .cerrar { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--talco); cursor: pointer; font-size: 1.5rem; line-height: 1; }
+  .cerrar:hover { background: var(--linea); }
+  .intro { margin-top: -6px; font-size: 1.0625rem; color: var(--texto-2); }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .campo { display: grid; gap: 6px; font-size: var(--t-1); font-weight: 600; }
+  .campo.ancho { grid-column: 1 / -1; }
+  .campo small { font-weight: 400; color: var(--texto-2); }
+  .campo input, .campo select, .campo textarea {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--linea);
+    background: #fff; font-family: var(--f-serif); font-size: 1.0625rem; resize: vertical;
+  }
+  .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--tinta); outline: none; }
+  .campo [aria-invalid='true'] { border-color: var(--rojo); }
+  .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .error { min-height: 1.2em; color: var(--acento); font-weight: 600; font-size: var(--t-1); }
+  .error:empty { min-height: 0; }
+  .opinar .boton-rojo { background: var(--rojo); }
+  .opinar .boton-rojo:hover { background: var(--rojo-hondo); }
+  .enviar { justify-self: start; min-width: 200px; }
+  .gracias { display: grid; gap: 14px; justify-items: start; padding: 10px 0; }
+  .gracias:focus { outline: none; }
+  .gracias-titulo { font-size: var(--t5); font-weight: 900; line-height: 1; color: var(--rojo); }
+  .gracias .serif { font-size: 1.125rem; line-height: 1.5; }
+
+  @media (max-width: 960px) {
+    .opiniones { grid-template-columns: 1fr; align-content: start; gap: 34px; }
+  }
+  @media (max-width: 520px) {
+    .campos { grid-template-columns: 1fr; }
+    .enviar { justify-self: stretch; }
+  }
+</style>

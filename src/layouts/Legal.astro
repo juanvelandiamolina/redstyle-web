@@ -1,0 +1,73 @@
+---
+// Plantilla de los documentos legales: un documento que sí se lee bajando, con su índice al lado.
+import Base from './Base.astro';
+import { LEGAL, fechaLarga } from '../lib/legal';
+import Credito from '../components/Credito.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  indice?: { id: string; titulo: string }[];
+}
+const { titulo, descripcion, indice = [] } = Astro.props;
+const documentos = [
+  { href: '/privacidad', texto: 'Privacidad' },
+  { href: '/tratamiento-de-datos', texto: 'Tratamiento de datos' },
+  { href: '/terminos', texto: 'Términos y condiciones' },
+  { href: '/cookies', texto: 'Cookies' },
+];
+const ruta = Astro.url.pathname.replace(/\.html$/, '');
+---
+<Base titulo={`${titulo} | Red Style`} descripcion={descripcion} sala="talco">
+  <article class="sala legal">
+    <aside class="lateral">
+      <nav aria-label="Documentos legales" class="documentos">
+        {documentos.map((d) => <a href={d.href} aria-current={ruta === d.href ? 'page' : undefined}>{d.texto}</a>)}
+      </nav>
+      {indice.length > 0 && (
+        <nav aria-label="En este documento" class="indice">
+          <p>En este documento</p>
+          <ol>{indice.map((i) => <li><a href={`#${i.id}`}>{i.titulo}</a></li>)}</ol>
+        </nav>
+      )}
+    </aside>
+    <div class="documento">
+      <h1 class="titulo serif">{titulo}</h1>
+      <p class="version">Versión {LEGAL.version}, vigente desde el {fechaLarga(LEGAL.vigenteDesde)}</p>
+      <div class="cuerpo serif"><slot /></div>
+      <footer class="pie-documento"><Credito /></footer>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal { display: grid; grid-template-columns: 230px minmax(0, 46rem); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .lateral { position: sticky; top: 0; display: grid; gap: 26px; font-size: var(--t-1); }
+  .documentos { display: grid; gap: 4px; }
+  .documentos a { padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+  .documentos a:hover { background: var(--hoja); }
+  .documentos a[aria-current='page'] { background: var(--tinta); color: var(--talco); }
+  .indice p { font-weight: 700; margin-bottom: 8px; }
+  .indice ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; color: var(--texto-2); }
+  .indice a { text-decoration: none; }
+  .indice a:hover { text-decoration: underline; }
+
+  .titulo { font-style: italic; font-weight: 500; font-size: clamp(2.2rem, 4vw, var(--t5)); line-height: 1.02; letter-spacing: -.01em; }
+  .version { margin-top: 10px; font-size: var(--t-1); color: var(--texto-2); }
+  .cuerpo { margin-top: 28px; font-size: 1.125rem; line-height: 1.65; padding-bottom: 40px; }
+  .cuerpo :global(h2) { font-family: var(--f-ancha); font-size: var(--t2); font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: 40px 0 12px; scroll-margin-top: 16px; }
+  .cuerpo :global(h3) { font-family: var(--f-ancha); font-size: var(--t1); font-weight: 700; margin: 24px 0 8px; }
+  .cuerpo :global(p) { margin: 0 0 14px; }
+  .cuerpo :global(ul), .cuerpo :global(ol) { margin: 0 0 16px; padding-left: 1.3em; display: grid; gap: 8px; }
+  .cuerpo :global(a) { color: var(--acento); text-underline-offset: 3px; }
+  .cuerpo :global(.resumen) { padding: 22px 24px; border-radius: 16px; background: var(--hoja); margin-bottom: 8px; }
+  .cuerpo :global(.resumen h2) { margin-top: 0; }
+  .pie-documento { padding: 16px 0 8px; border-top: 1px solid var(--linea); }
+
+  @media (max-width: 900px) {
+    .legal { grid-template-columns: 1fr; }
+    .lateral { position: static; }
+    .documentos { display: flex; flex-wrap: wrap; }
+    .indice { display: none; }
+  }
+</style>
